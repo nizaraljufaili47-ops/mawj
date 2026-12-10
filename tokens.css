@@ -1,0 +1,30 @@
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: #C93C3C; --color-success: #0E8F7E;
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: #F3F5F9; --color-paper-2: #FDFDFF; --color-paper-3: #E8EDF4;
+  --color-ink: #0B1A3B; --color-ink-2: #34425E; --color-muted: #5F6B84;
+  --color-rule: #DCE2EB; --color-light: #FDFDFF; --color-shade: #0B1A3B;
+  --color-accent: #2E57E8; --color-accent-ink: #F9FBFF; --color-accent-hi: #2347C8;
+  --color-accent-deep: #1C399F; --color-accent-soft: #E8EEFD; --color-focus: #2A9BF2;
+  --color-accent-2: #B9650F; --color-dusk: #2A9BF2;
+  --color-day-ink: #0B1A3B; --color-day-muted: #5F6B84; --color-fog: #F3F5F9;
+  --color-well: #FDFDFF; --color-well-2: #F3F5F9; --color-well-ink: #0B1A3B; --color-well-muted: #5F6B84; --color-well-rule: #E1E6EE; --color-card: #FDFDFF;
+  --glass: #FDFDFF; --glass-blur: 0px;
+  --glass-hi: inset 0 0 0 1px #DCE2EB;
+  --shadow-card: 0 1px 2px rgb(11 26 59 / 0.05);
+  --font-display: "Readex Pro", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif; --font-body: "Readex Pro", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 12px; --radius-inner: 8px; --radius-pill: 8px; --rule-hair: 1px;
+  --tracking-display: -0.022em; --display-weight: 500;
+  --color-fill: #F1F4F9; --color-fill-2: #E7ECF4; --color-fill-3: #D5DDEA;
+  --color-success-soft: #E2F6F2; --color-warn-soft: #FBEEDC; --color-error-soft: #FBE7E7;
+  --color-on-dark: #F9FBFF; --color-on-dark-2: #C9D3E8; --color-on-dark-fill: #1A2A50;
+  --brand-1: #1ECDB9; --brand-2: #2A9BF2; --brand-3: #2E57E8;
+}
