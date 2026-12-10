@@ -300,6 +300,9 @@ fieldset.dec{border:0;padding:0;margin:0;display:flex;gap:var(--space-lg);flex-w
 .backbtn[hidden]{display:none}
 .backbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:600px){.backbtn span{display:none}.backbtn{padding:0 var(--space-sm)}}
+.crrow{display:flex;gap:var(--space-sm);align-items:flex-end;flex-wrap:wrap}.crrow .f{flex:1 1 16rem;max-width:22rem}.crrow .btn{min-height:44px}
+#crKv{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);column-gap:var(--space-lg)}
+@media (max-width:820px){#crKv{grid-template-columns:auto minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -386,6 +389,7 @@ fieldset.dec{border:0;padding:0;margin:0;display:flex;gap:var(--space-lg);flex-w
               <label class="f">العمر (اختياري)<input type="number" id="impAge" min="18" max="90" inputmode="numeric"></label>
               <label class="f">سنوات في النشاط (اختياري)<input type="number" id="impYrs" min="0" max="60" inputmode="numeric"></label>
               <label class="f">رقم ترخيص العمل الحر (اختياري)<input type="text" id="impLic" autocomplete="off"></label>
+              <label class="f">رقم السجل التجاري (اختياري)<input type="text" id="impCR" inputmode="numeric" autocomplete="off" maxlength="10"></label>
             </div>
             <button class="btn" type="button" id="impSave" style="margin-top:var(--space-md)" disabled>إضافة العميل وتشغيل النموذج</button>
           </div>
@@ -443,7 +447,7 @@ fieldset.dec{border:0;padding:0;margin:0;display:flex;gap:var(--space-lg);flex-w
           </fieldset>
           <div class="impgrid" style="margin-top:var(--space-sm)">
             <label class="f" id="rvAmtF">المبلغ المعتمد (ر.ع)<input type="number" id="rvAmt" min="500" step="100" inputmode="numeric"></label>
-            <label class="f" id="rvWhyF">سبب الرفض<select id="rvWhy"><option value="">اختر السبب</option><option>القسط يتجاوز القدرة على السداد</option><option>تقييم ائتماني ضعيف</option><option>دخل غير مستقر أو مؤشر ضغط مالي</option><option>مستندات ناقصة</option><option>التزامات قائمة مرتفعة</option><option>سبب آخر</option></select></label>
+            <label class="f" id="rvWhyF">سبب الرفض<select id="rvWhy"><option value="">اختر السبب</option><option>القسط يتجاوز القدرة على السداد</option><option>تقييم ائتماني ضعيف</option><option>دخل غير مستقر أو مؤشر ضغط مالي</option><option>السجل التجاري غير ساري</option><option>مستندات ناقصة</option><option>التزامات قائمة مرتفعة</option><option>سبب آخر</option></select></label>
           </div>
           <label class="f" style="margin-top:var(--space-sm)">ملاحظة اللجنة (اختياري)<textarea id="rvNote" rows="2"></textarea></label>
           <p class="small warn" id="rvErr" aria-live="polite" style="margin:var(--space-sm) 0"></p>
@@ -464,6 +468,13 @@ fieldset.dec{border:0;padding:0;margin:0;display:flex;gap:var(--space-lg);flex-w
             <div class="glass"><div class="ch"><b>بيانات العميل</b></div><dl class="kv" id="prof"></dl></div>
             <div class="glass"><div class="ch"><b id="malT">ملاءة</b><button class="linkbtn" type="button" data-go="risk">التفاصيل</button></div><dl class="kv" id="mal"></dl></div>
             <div class="glass"><div class="ch"><b>تقييم موج للمخاطر</b><button class="linkbtn" type="button" data-go="risk">التفاصيل</button></div><div class="riskhead"><span class="grade" id="gr"></span><div><b id="grTxt"></b><div class="small muted" id="grSub"></div></div></div><dl class="kv" id="grMini"></dl></div>
+          </div>
+          <div class="glass" id="crBox" style="margin-bottom:var(--space-lg)">
+            <div class="ch"><b>التحقق من السجل التجاري</b><span class="status" id="crSt"></span></div>
+            <div class="crrow emp-only"><label class="f">رقم السجل التجاري أو ترخيص العمل الحر<input type="text" id="crNo" inputmode="numeric" autocomplete="off" maxlength="10"></label><button class="btn" type="button" id="crBtn">تحقق</button></div>
+            <p class="small warn" id="crErr" aria-live="polite"></p>
+            <dl class="kv" id="crKv"></dl>
+            <p class="small muted" style="margin-top:var(--space-sm)">نسخة العرض تتحقق من سجل تجريبي. في المنتج الفعلي يتم التحقق مباشرة عبر الربط مع منصة عُمان للأعمال التابعة لوزارة التجارة والصناعة وترويج الاستثمار. أرقام للتجربة: 1000001 ساري، 1000002 منتهي، 1000003 مشطوب.</p>
           </div>
           <div class="acct">
             <div class="acard"><span class="small">الحساب الجاري: عمل حر</span><span class="small" id="aNo"></span><span class="small muted">الرصيد الحالي</span><span class="v num" id="aBal"></span><div class="rows"><div class="row"><span>مدخولات آخر 12 شهراً</span><b class="num" id="aIn12"></b></div><div class="row"><span>التزامات شهرية حالية</span><b class="num" id="aObl"></b></div></div></div>
@@ -710,11 +721,31 @@ C.forEach(c=>{c.obl=OBL[c.id]||0;
   seed=c.d[0]+7;c.tx=c.d.map((tot,i)=>{const k=2+Math.floor(rnd()*3),w=Array.from({length:k},()=>0.4+rnd()),ws=sum(w),names=ACT_TX[c.r]||['تحويل'];const y=c.y0+Math.floor((c.s+i)/12),m=(c.s+i)%12;
     return w.map((x,j)=>({y,m,day:Math.min(28,1+Math.floor((j+rnd())*28/k)),desc:names[Math.floor(rnd()*names.length)],amt:Math.round(tot*x/ws*1000)/1000})).sort((a,b)=>a.day-b.day)});
   c.bal=Math.round(sum(c.d.slice(-3))*0.22)});
+/* سجل العرض: أرقام تجريبية. في المنتج الفعلي يكون التحقق عبر الربط مع منصة عُمان للأعمال */
+const CR_DEMO={
+ '1184720':{cid:'demo',tn:'سالم البلوشي للإرشاد السياحي',form:'مؤسسة فردية',act:'الإرشاد السياحي وتنظيم الرحلات',gov:'ظفار',reg:'2017-03-12',exp:'2027-03-11',st:'valid'},
+ '1203391':{cid:'c2',tn:'متجر مريم للتجارة الإلكترونية',form:'شركة الشخص الواحد',act:'البيع بالتجزئة عبر الإنترنت',gov:'مسقط',reg:'2021-06-02',exp:'2027-06-01',st:'valid'},
+ '1056812':{cid:'c3',tn:'خالد المعمري لصيد الأسماك',form:'مؤسسة فردية',act:'صيد الأسماك وبيعها',gov:'جنوب الشرقية',reg:'2004-01-20',exp:'2027-01-19',st:'valid'},
+ '1231457':{cid:'c5',tn:'استوديو عائشة للتصميم',form:'ترخيص عمل حر',act:'التصميم الجرافيكي',gov:'مسقط',reg:'2019-09-15',exp:'2027-09-14',st:'valid'},
+ '1290034':{cid:'c4',tn:'يوسف الشكيلي لخدمات التوصيل',form:'ترخيص عمل حر',act:'خدمات التوصيل',gov:'شمال الباطنة',reg:'2023-02-05',exp:'2027-02-04',st:'valid'},
+ '1172269':{cid:'c6',tn:'سعيد الهنائي للتصوير',form:'مؤسسة فردية',act:'التصوير الفوتوغرافي للمناسبات',gov:'الداخلية',reg:'2018-05-27',exp:'2026-08-14',st:'expired'},
+ '1248805':{cid:'c7',tn:'حلويات فاطمة المنزلية',form:'ترخيص عمل حر',act:'إعداد الحلويات في المنزل',gov:'مسقط',reg:'2020-11-08',exp:'2027-11-07',st:'valid'},
+ '1009716':{cid:'c8',tn:'مزارع ناصر الرواحي',form:'مؤسسة فردية',act:'زراعة النخيل وبيع التمور',gov:'الداخلية',reg:'2001-04-03',exp:'2027-04-02',st:'valid'},
+ '1000001':{any:true,tn:'سجل تجريبي ساري',form:'مؤسسة فردية',act:'أعمال حرة متنوعة',gov:'مسقط',reg:'2020-01-01',exp:'2027-12-31',st:'valid'},
+ '1000002':{any:true,tn:'سجل تجريبي منتهي',form:'مؤسسة فردية',act:'أعمال حرة متنوعة',gov:'مسقط',reg:'2019-01-01',exp:'2026-05-31',st:'expired'},
+ '1000003':{any:true,tn:'سجل تجريبي مشطوب',form:'مؤسسة فردية',act:'أعمال حرة متنوعة',gov:'مسقط',reg:'2018-01-01',exp:'2025-12-31',st:'struck'}};
+let CRV={};try{CRV=JSON.parse(localStorage.getItem('mawj_crv')||'{}')||{}}catch(e){CRV={}}
+const saveCRV=()=>{try{localStorage.setItem('mawj_crv',JSON.stringify(CRV))}catch(e){}};
+function crVerify(no,c){const r=CR_DEMO[no];if(!r)return {no,st:'notfound',at:new Date().toISOString()};
+  const own=C.find(x=>x.id===r.cid),match=!!r.any||r.cid===c.id;
+  return {no,st:r.st,match,owner:r.any?c.n:(own?own.n:'—'),tn:r.tn,form:r.form,act:r.act,gov:r.gov,reg:r.reg,exp:r.exp,at:new Date().toISOString()}}
+const crBad=v=>!!v&&v.st!=='notfound'&&(v.st!=='valid'||!v.match);
+function crTxt(v){if(!v)return 'لم يُتحقق بعد';if(v.st==='notfound')return 'غير موجود في سجل العرض';if(v.st==='expired')return 'منتهي منذ '+v.exp;if(v.st==='struck')return 'مشطوب';return v.match?'ساري حتى '+v.exp+'، ومطابق لاسم العميل':'ساري، لكن المالك ليس هذا العميل'}
 const PROF={demo:[38,9,'0471'],c2:[29,5,'1188'],c3:[46,22,'0093'],c5:[33,7,'0642'],c4:[27,3,'1520'],c6:[35,8,'0817'],c7:[41,6,'0955'],c8:[52,25,'0216']};
 const MAL={demo:[712,2.1,0,1,1],c2:[768,1.2,0,2,0],c3:[655,3.8,0,1,2],c5:[735,1.6,0,0,1],c4:[548,9.5,2,3,4],c6:[690,2.7,0,2,1],c7:[745,1.4,0,1,0],c8:[670,3.1,1,2,1]};
 const SRC={demo:[14,22],c2:[140,4],c3:[6,38],c5:[11,27],c4:[1,100],c6:[23,15],c7:[60,9],c8:[4,45]};
 const EXP={demo:.30,c2:.38,c3:.33,c5:.28,c4:.42,c6:.32,c7:.35,c8:.30};
-C.forEach(c=>{const p=PROF[c.id],m=MAL[c.id],sr=SRC[c.id];c.age=p[0];c.yrs=p[1];c.lic='عح-'+(2026-Math.min(p[1],8))+'-'+p[2];c.malaa={score:m[0],pd:m[1],bounced:m[2],fac:m[3],inq:m[4]};c.src={n:sr[0],top:sr[1]};
+C.forEach(c=>{const p=PROF[c.id],m=MAL[c.id],sr=SRC[c.id];c.cr=Object.keys(CR_DEMO).find(k=>CR_DEMO[k].cid===c.id)||'';c.age=p[0];c.yrs=p[1];c.lic='عح-'+(2026-Math.min(p[1],8))+'-'+p[2];c.malaa={score:m[0],pd:m[1],bounced:m[2],fac:m[3],inq:m[4]};c.src={n:sr[0],top:sr[1]};
   const avg=sum(c.d)/c.d.length;seed=c.d[1]+13;c.out=c.d.map(v=>Math.round((avg*EXP[c.id]+v*0.22)*(0.9+rnd()*0.2)/10)*10)});
 let reqs=[];try{reqs=JSON.parse(localStorage.getItem('mawj_reqs2')||'[]')||[]}catch(e){reqs=[]}
 const saveReqs=()=>{try{localStorage.setItem('mawj_reqs2',JSON.stringify(reqs))}catch(e){}};
@@ -739,11 +770,12 @@ function credit(c){
   F.push({n:'تنوع مصادر الدخل',v:c.src.n+' مصدر، أكبرها '+c.src.top+'%',p:c.src.top<20?10:c.src.top<35?7:c.src.top<60?4:1,max:10});
   F.push({n:'الالتزامات الحالية',v:pct(dbr0)+' من الدخل',p:dbr0<0.05?15:dbr0<0.15?11:dbr0<0.3?6:2,max:15});
   {const bc=(m&&m.bounced)||c.bounced||0;if(bc)F.push({n:'شيكات مرتجعة',v:bc+' شيك',p:-4*bc,max:0});}
+  const crv=CRV[c.id],crb=crBad(crv);if(crv&&crv.st!=='notfound')F.push(crb?{n:'السجل التجاري',v:crTxt(crv),p:-10,max:0}:{n:'السجل التجاري',v:'ساري ومطابق',p:5,max:5});
   const maxPts=sum(F.map(f=>f.max)),score=Math.max(0,Math.round(sum(F.map(f=>f.p))/maxPts*100));
   const grade=a.stress?'E':score>=80?'A':score>=68?'B':score>=55?'C':score>=45?'D':'E';
-  const factor=grade==='D'?0.8:grade==='E'?0:1;
+  const factor=crb?0:grade==='D'?0.8:grade==='E'?0:1;
   const txt={A:'مخاطر منخفضة جداً',B:'مخاطر منخفضة',C:'مخاطر متوسطة',D:'مخاطر مرتفعة نسبياً: المبلغ ينخفض 20%',E:a.stress?'إشارة ضغط مالي: لا يُنصح بقرض':'مخاطر مرتفعة: لا يُنصح بقرض'}[grade];
-  return {a,F,score,grade,factor,txt,cv,margin,net:(in12-out12)/12,dbr0,in12,out12};
+  return {a,F,score,grade,factor,crb,txt:crb?'السجل التجاري غير ساري: لا يُعرض قرض قبل تصحيحه':txt,cv,margin,net:(in12-out12)/12,dbr0,in12,out12};
 }
 function offerFor(c,term,obl,amount){
   const base=analyse(c,term,obl),cr=credit(c),max=Math.floor(base.flexP*cr.factor/100)*100;
@@ -917,6 +949,7 @@ $('impSave').addEventListener('click',()=>{
   if(!name){$('impMsg').textContent='اكتب اسم العميل أو رمز له.';$('impName').focus();return}
   const ms=$('impMalaa').value.trim(),score=ms?Math.max(300,Math.min(900,+normDig(ms)||0)):null;
   const c={id:'u'+Date.now(),n:name,r:$('impAct').value.trim()||'عمل حر',d:R.d,out:R.out,tx:R.tx,s:R.s,y0:R.y0,src:R.src,bal:R.bal,obl:Math.max(0,+$('impObl').value||0),age:+$('impAge').value||null,yrs:+$('impYrs').value||null,lic:$('impLic').value.trim()||'غير مدخل',malaa:score?{score,pd:null,bounced:+$('impBounce').value||0,fac:null,inq:null}:null,bounced:+$('impBounce').value||0,acn:AUTO&&AUTO.acct4?AUTO.acct4:'—',stmt:(()=>{try{return computeStmt(R,analyzeTx(R))}catch(e){return null}})(),auto:AUTO?{ai:AUTO.ai?{sum:AUTO.ai.sum,notes:AUTO.ai.notes,pros:AUTO.ai.pros,cons:AUTO.ai.cons,rec:AUTO.ai.rec}:null,rec:AUTO.rec.map(g=>({name:g.name.slice(0,40),monthly:g.monthly,loan:g.loan})),excluded:R.excluded,exNames:R.exNames,nameFrom:AUTO.nameFrom}:null};AUTO=null;
+  {const no=normDig($('impCR').value).replace(/\s+/g,'');if(/^\d{6,8}$/.test(no)){c.cr=no;CRV[c.id]=crVerify(no,c);saveCRV()}$('impCR').value=''}
   UPL.push(c);saveUpl();addUploaded(c);logA('إضافة عميل من كشف حساب',IMP.file+'، '+c.d.length+' شهر',c);$('impFname').textContent='Excel أو CSV، كما يصدّره البنك';IMP={rows:null,head:[],start:0,dmy:true,map:{},file:''};$('impStep2').hidden=true;$('impFile').value='';$('impMsg').textContent='';$('impSteps').hidden=true;$('impEx').value=$('impEx').defaultValue;
   ['impName','impAct','impAge','impYrs','impLic','impMalaa','impObl','impBounce'].forEach(id=>$(id).value='');openClient(c);
 });
@@ -1160,6 +1193,22 @@ function goBack(){
 $('backBtn').addEventListener('click',goBack);
 window.addEventListener('popstate',()=>{if(me&&NAV.length)goBack()});
 document.addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowRight'&&me&&NAV.length){e.preventDefault();goBack()}});
+function renderCR(){
+  const v=CRV[cust.id],st=$('crSt');$('crErr').textContent='';$('crNo').value=v?v.no:(cust.cr||'');
+  st.textContent=!v?'لم يُتحقق بعد':v.st==='valid'&&v.match?'ساري ومطابق':v.st==='notfound'?'غير موجود':v.st==='valid'?'المالك غير مطابق':v.st==='expired'?'منتهي':'مشطوب';
+  st.className='status '+(!v||v.st==='notfound'?'':crBad(v)?'warn':'ok');
+  if(!v){kv($('crKv'),[['الحالة','اضغط «تحقق» لمطابقة السجل مع بيانات العميل']]);return}
+  if(v.st==='notfound'){kv($('crKv'),[['الرقم',v.no],['النتيجة','الرقم غير موجود في سجل العرض. في المنتج الفعلي يُطابق مباشرة مع منصة عُمان للأعمال.'],['وقت التحقق',dt(v.at)]]);return}
+  const yrs=Math.max(0,new Date().getFullYear()-+v.reg.slice(0,4));
+  kv($('crKv'),[['الرقم',v.no],['الاسم التجاري',v.tn],['الشكل القانوني',v.form],['المالك',v.owner+(v.match?'، مطابق':'، غير مطابق لاسم العميل')],['النشاط المسجل',v.act],['المحافظة',v.gov],['تاريخ التسجيل',v.reg+' ('+yrs+' سنوات)'],['تاريخ الانتهاء',v.exp+(v.st==='expired'?'، منتهي':'')],['وقت التحقق',dt(v.at)]]);
+  if(crBad(v))$('crErr').textContent=v.st==='expired'?'السجل التجاري منتهي. لا يُعرض قرض قبل تجديده.':v.st==='struck'?'السجل التجاري مشطوب. لا يُعرض قرض.':'السجل لا يعود لهذا العميل. تحقق من الرقم مع العميل.';
+}
+$('crBtn').addEventListener('click',()=>{
+  const no=normDig($('crNo').value).replace(/\s+/g,'');
+  if(!/^\d{6,8}$/.test(no)){$('crErr').textContent='أدخل رقم سجل صحيح من 6 إلى 8 أرقام.';return}
+  const v=crVerify(no,cust);CRV[cust.id]=v;cust.cr=no;saveCRV();if(cust.uploaded)saveUpl();
+  logA('التحقق من السجل التجاري',no+': '+crTxt(v));renderSum();
+});
 const VLOG={report:'الاطلاع على التقرير الائتماني',offer:'فتح عرض القرض',stmt:'الاطلاع على تحليل الكشف',risk:'الاطلاع على المخاطر والالتزامات'};
 function openClient(c){cust=c;logA('فتح ملف العميل');amtSel=null;yrSel=null;monSel=null;$('obl').value=c.obl;$('term').value='36';buildRail();go('sum')}
 function refresh(){
@@ -1192,7 +1241,7 @@ function renderList(){
   const L=all.filter(x=>(!q||x.c.n.includes(q)||x.c.r.includes(q))&&(flt==='all'||(flt==='ok'?x.cr.factor>0:x.cr.factor===0))).sort((x,y)=>{const v=SORTF[SORT.k](x,y);return (v||x.cr.grade.localeCompare(y.cr.grade)||(y.max-x.max))*(v?SORT.d:1)});
   const tb=$('pRows');
   if(!L.length){tb.innerHTML='<tr><td colspan="8" class="muted">لا يوجد عملاء مطابقون للبحث.</td></tr>';return}
-  tb.innerHTML=L.map((x,i)=>`<tr><td></td><td></td><td><span class="grade sm g-${x.cr.grade}">${x.cr.grade}</span></td><td class="num">${x.c.malaa&&x.c.malaa.score?x.c.malaa.score:'—'}</td><td class="num">${fmt(x.a.fc[0])}</td><td class="num">${x.max?fmt(x.max):'متوقف'}</td><td><span class="status ${x.max&&x.cr.grade!=='D'?'ok':'warn'}">${x.max?(x.cr.grade==='D'?'مؤهل بمبلغ أقل':'مؤهل للعرض'):'لا يُنصح بقرض'}</span></td><td><button class="btn ghost" type="button" data-c="${i}">افتح الملف</button></td></tr>`).join('');
+  tb.innerHTML=L.map((x,i)=>`<tr><td></td><td></td><td><span class="grade sm g-${x.cr.grade}">${x.cr.grade}</span></td><td class="num">${x.c.malaa&&x.c.malaa.score?x.c.malaa.score:'—'}</td><td class="num">${fmt(x.a.fc[0])}</td><td class="num">${x.max?fmt(x.max):'متوقف'}</td><td><span class="status ${x.max&&x.cr.grade!=='D'?'ok':'warn'}">${x.cr.crb?'السجل التجاري غير ساري':x.max?(x.cr.grade==='D'?'مؤهل بمبلغ أقل':'مؤهل للعرض'):'لا يُنصح بقرض'}</span></td><td><button class="btn ghost" type="button" data-c="${i}">افتح الملف</button></td></tr>`).join('');
   [...tb.rows].forEach((r,i)=>{r.cells[0].textContent=L[i].c.n+(L[i].c.uploaded?' (كشف حقيقي)':'');r.cells[1].textContent=L[i].c.r});
   tb.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>openClient(L[+b.dataset.c].c)));label(tb);
 }
@@ -1219,7 +1268,7 @@ function renderSum(){
   if(r){const st=document.createElement('p');st.className='small';st.innerHTML='آخر طلب: <span class="status '+ST[r.status][1]+'"></span>';st.querySelector('.status').textContent=fmt(r.amount)+'، '+ST[r.status][0];o.appendChild(st)}
   $('kAvg').textContent=fmt(A.avg);$('k3y').textContent=kfmt(A.total3);$('kAcc').textContent=A.acc==null?'يلزم 24 شهراً':Math.round(A.acc)+'%';$('kNet').textContent=fmt(cr.net);
   if(cust.uploaded){const d=document.createElement('p');d.className='small';d.innerHTML='<button class="linkbtn" type="button">احذف هذا العميل من المنصة</button>';d.querySelector('button').addEventListener('click',()=>deleteUploaded(cust));o.appendChild(d)}
-  renderUpBox();
+  renderUpBox();renderCR();
   renderAlerts($('homeAlerts'),alertsFor(cust,A,true),3);
   chartSeries($('svgH'),cust.d,A.fc,cust.s,cust.y0);
 }
@@ -1266,7 +1315,8 @@ function renderOffer(){
   if(me&&me.mgr){box.innerHTML='<p class="note"></p>';box.firstChild.textContent=pr?'عند العميل طلب بانتظار قرارك: '+fmt(pr.amount)+' على '+pr.term+' شهر. القرار من صفحة «طلبات الاعتماد».':'تقديم الطلب من صلاحية موظف الائتمان.'}
   else if(pr){box.innerHTML='<p class="note"><b>عند العميل طلب بانتظار الاعتماد:</b> <span></span></p>';box.querySelector('span').textContent=fmt(pr.amount)+' على '+pr.term+' شهر.'}
   else{box.innerHTML='<div class="confirm"><b>تقديم الطلب نيابة عن العميل</b><label class="check"><input type="checkbox" id="agree">العميل اطّلع على العرض ووافق على تقديم الطلب.</label><button class="btn" type="button" id="doApply" disabled>قدّم الطلب للاعتماد</button></div>';
-    $('agree').addEventListener('change',e=>{$('doApply').disabled=!e.target.checked});
+    $('agree').addEventListener('change',e=>{$('doApply').disabled=!e.target.checked||!CRV[cust.id]});
+    if(!CRV[cust.id]){box.insertAdjacentHTML('afterbegin','<p class="note warn">قبل تقديم الطلب: تحقق من السجل التجاري للعميل من صفحة <button class="linkbtn" type="button" data-go="sum">الملخص</button>.</p>');bindGo(box)}
     if(last){box.insertAdjacentHTML('afterbegin','<p class="note"></p>');box.firstChild.textContent='آخر طلب لهذا العميل: '+decText(last)+'.'}
     $('doApply').addEventListener('click',()=>{reqs.push({id:Date.now(),cid:cust.id,n:cust.n,amount:amtSel,term:base.term,obl:base.obl,min:Math.round(mn),max:Math.round(mx),grade:o.cr.grade,date:new Date().toISOString().slice(0,10),status:'pending',by:me.name});saveReqs();logA('تقديم طلب قرض',fmt(amtSel)+' على '+base.term+' شهر');buildRail();renderOffer();$('applyBox').insertAdjacentHTML('afterbegin','<p class="note"><b>تم تقديم الطلب.</b> تلقاه في «طلبات القروض».</p>')});
   }
@@ -1324,7 +1374,7 @@ function reportHTML(R){
   const yrs=[0,1,2].map(i=>{const seg=R.b.fc.slice(i*12,i*12+12);return `<tr><td>${R.b.startYear+i}</td><td class="num">${esc(fmt(sum(seg)))}</td><td class="num">${esc(fmt(sum(seg)/12))}</td></tr>`}).join('');
   return `<div><span class="muted">التقرير الائتماني، موج، نسخة العرض، ${esc(R.date)}</span><h2 style="margin-top:6px">${esc(c.n)}</h2><p class="muted">${esc(c.r)}${c.uploaded?'، من كشف حساب مرفوع':'، حساب ••••'+esc(ACN[c.id])}</p></div>
 <div style="display:flex;gap:16px;align-items:center"><span class="grade g-${R.cr.grade}">${R.cr.grade}</span><div><b>${esc(R.cr.txt)}</b><div class="muted">${R.cr.score} نقطة من 100</div></div></div>
-<section><h3>بيانات العميل</h3>${kvh([['العمر',c.age?c.age+' سنة':'غير مدخل'],['سنوات في النشاط',c.yrs||'غير مدخل'],['ترخيص العمل الحر',c.lic],['التزامات شهرية حالية',fmt(c.obl)],['أشهر الكشف',c.d.length]])}</section>
+<section><h3>بيانات العميل</h3>${kvh([['العمر',c.age?c.age+' سنة':'غير مدخل'],['سنوات في النشاط',c.yrs||'غير مدخل'],['ترخيص العمل الحر',c.lic],['التزامات شهرية حالية',fmt(c.obl)],['أشهر الكشف',c.d.length],['السجل التجاري',(CRV[c.id]?CRV[c.id].no+'، ':'')+crTxt(CRV[c.id])]])}</section>
 <section><h3>ملاءة</h3>${R.m.score?kvh([['درجة ملاءة',R.m.score+' من 900'],['احتمال التعثر',R.m.pd!=null?R.m.pd+'%':'غير مدخل'],['تسهيلات قائمة',R.m.fac??'غير مدخل'],['شيكات مرتجعة',R.m.bounced??0],['استعلامات آخر 6 أشهر',R.m.inq??'غير مدخل']]):'<p class="muted">غير متوفرة. التقييم محسوب بدونها.</p>'}</section>
 <section><h3>الدخل والتدفق النقدي (آخر 12 شهر)</h3>${kvh([['الإيداعات',fmt(R.cr.in12)],['المصروفات',fmt(R.cr.out12)],['صافي التدفق الشهري',fmt(R.cr.net)],['معامل تذبذب الدخل',R.cr.cv.toFixed(2)],['مصادر الدخل',c.src.n+' مصدر، أكبرها '+c.src.top+'%']])}</section>
 ${c.stmt?`<section><h3>تحليل كشف الحساب</h3>${kvh([['جودة القراءة',c.stmt.q.lvl+(c.stmt.q.recon!=null?'، مطابقة الرصيد '+c.stmt.q.recon+'%':'')],['أكبر مصادر الدخل',c.stmt.incSrc.slice(0,3).map(g=>g.name+' '+g.share+'%').join('، ')],['الإيداع النقدي من الدخل',c.stmt.cashIn+'%'],['أكبر فئة مصروفات',c.stmt.expCat[0]?c.stmt.expCat[0].k+' '+c.stmt.expCat[0].share+'%':'—'],['أقوى وأضعف شهر',MF[c.stmt.best]+'، '+MF[c.stmt.worst]]])}${c.stmt.flags.filter(f=>f.l==='warn').length?'<ul>'+c.stmt.flags.filter(f=>f.l==='warn').map(f=>'<li>'+esc(f.t)+'</li>').join('')+'</ul>':''}${c.auto&&c.auto.ai&&c.auto.ai.rec?'<p class="muted">توصية موج: '+esc(c.auto.ai.rec)+'</p>':''}</section>`:''}
@@ -1381,12 +1431,14 @@ function renderReview(){
   else{
     $('rvOpen').hidden=false;const o=offerFor(c,r.term,r.obl||0,r.amount),cr=o.cr,b=o.base,safe=safeAmount(o),fy=b.fc.slice(0,12),dbr=(sum(o.inst.slice(0,12))/12+(r.obl||0))/Math.max(1,sum(fy)/12);
     $('rvGr').textContent=cr.grade;$('rvGr').className='grade g-'+cr.grade;
-    kv($('rvModel'),[['النقاط',cr.score+' نقطة من 100'],['الحد الأقصى حسب النموذج',o.blocked?'لا يوصي بقرض':fmt(o.max)],['المبلغ الآمن عند انخفاض الدخل 20%',o.blocked?'—':fmt(safe)],['متوسط الدخل المتوقع (السنة الأولى)',fmt(sum(fy)/12)],['عبء الدين في السنة الأولى',Math.round(dbr*100)+'%'],['دقة توقع الدخل',b.acc==null?'غير متاحة':Math.round(b.acc)+'%'],['درجة ملاءة',c.malaa&&c.malaa.score?c.malaa.score:'غير متوفرة']]);
+    kv($('rvModel'),[['النقاط',cr.score+' نقطة من 100'],['الحد الأقصى حسب النموذج',o.blocked?'لا يوصي بقرض':fmt(o.max)],['المبلغ الآمن عند انخفاض الدخل 20%',o.blocked?'—':fmt(safe)],['متوسط الدخل المتوقع (السنة الأولى)',fmt(sum(fy)/12)],['عبء الدين في السنة الأولى',Math.round(dbr*100)+'%'],['دقة توقع الدخل',b.acc==null?'غير متاحة':Math.round(b.acc)+'%'],['درجة ملاءة',c.malaa&&c.malaa.score?c.malaa.score:'غير متوفرة'],['السجل التجاري',crTxt(CRV[c.id])]]);
     let rec,sug=r.amount;
-    if(o.blocked){rec='النموذج لا يوصي بقرض لهذا العميل حالياً. التوصية: الرفض.';sug=0}
+    if(cr.crb){rec='السجل التجاري للعميل غير ساري ('+crTxt(CRV[c.id])+'). التوصية: الرفض أو التعليق لحين تصحيح السجل.';sug=0}
+    else if(o.blocked){rec='النموذج لا يوصي بقرض لهذا العميل حالياً. التوصية: الرفض.';sug=0}
     else if(r.amount>o.max+1){rec='المبلغ المطلوب أعلى من الحد الأقصى ('+fmt(o.max)+'). التوصية: اعتماد بمبلغ أقل.';sug=Math.min(o.max,safe)}
     else if(r.amount>safe+1){rec='المبلغ ضمن الحد الأقصى، لكنه لا يتحمل انخفاض الدخل 20%. التوصية: اعتماد '+fmt(safe)+' أو الاعتماد مع متابعة.';sug=safe}
     else rec='المبلغ ضمن قدرة السداد ويتحمل انخفاض الدخل 20%. التوصية: الاعتماد.';
+    if(!CRV[c.id])rec+=' تنبيه: لم يُتحقق من السجل التجاري للعميل بعد.';
     $('rvRec').textContent=rec;$('rvAmt').value=sug&&sug<r.amount?sug:Math.max(500,Math.floor(r.amount*0.8/100)*100);$('rvAmt').max=r.amount-100;
     const st=stressTest(o),t=$('rvStress');t.innerHTML=st.map(()=>'<tr><td></td><td class="num"></td><td class="num"></td><td></td></tr>').join('');
     st.forEach((x,i)=>{const k=t.rows[i].cells;k[0].textContent=x.d?'انخفاض '+Math.round(x.d*100)+'%':'حسب التوقع';k[1].textContent=Math.round(x.mx*100)+'%';k[2].textContent=x.over;k[3].textContent=x.res});label(t);
