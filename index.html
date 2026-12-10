@@ -474,7 +474,12 @@ fieldset.dec{border:0;padding:0;margin:0;display:flex;gap:var(--space-lg);flex-w
             <div class="crrow emp-only"><label class="f">رقم السجل التجاري أو ترخيص العمل الحر<input type="text" id="crNo" inputmode="numeric" autocomplete="off" maxlength="10"></label><button class="btn" type="button" id="crBtn">تحقق</button></div>
             <p class="small warn" id="crErr" aria-live="polite"></p>
             <dl class="kv" id="crKv"></dl>
-            <p class="small muted" style="margin-top:var(--space-sm)">نسخة العرض تتحقق من سجل تجريبي. في المنتج الفعلي يتم التحقق مباشرة عبر الربط مع منصة عُمان للأعمال التابعة لوزارة التجارة والصناعة وترويج الاستثمار. أرقام للتجربة: 1000001 ساري، 1000002 منتهي، 1000003 مشطوب.</p>
+            <div id="crActs" hidden style="margin-top:var(--space-md)">
+              <div class="ch"><b>الأنشطة والتراخيص التشغيلية</b><span class="small muted">هل كل نشاط مفعّل منذ 3 سنوات أو أكثر؟</span></div>
+              <ul class="flags" id="crNotes" style="margin-bottom:var(--space-md)"></ul>
+              <table class="stack"><thead><tr><th>النشاط</th><th>الحالة</th><th class="num">تاريخ التفعيل</th><th class="num">مدة التفعيل</th><th>3 سنوات فأكثر</th><th>الترخيص التشغيلي</th></tr></thead><tbody id="crActRows"></tbody></table>
+            </div>
+            <p class="small muted" style="margin-top:var(--space-sm)">نسخة العرض تتحقق من سجل تجريبي. في المنتج الفعلي يتم التحقق مباشرة عبر الربط مع منصة عُمان للأعمال التابعة لوزارة التجارة والصناعة وترويج الاستثمار. أرقام للتجربة: 1000001 ساري، 1000002 منتهي، 1000003 مشطوب، 1000004 ساري لكن نشاطه أقل من 3 سنوات.</p>
           </div>
           <div class="acct">
             <div class="acard"><span class="small">الحساب الجاري: عمل حر</span><span class="small" id="aNo"></span><span class="small muted">الرصيد الحالي</span><span class="v num" id="aBal"></span><div class="rows"><div class="row"><span>مدخولات آخر 12 شهراً</span><b class="num" id="aIn12"></b></div><div class="row"><span>التزامات شهرية حالية</span><b class="num" id="aObl"></b></div></div></div>
@@ -723,24 +728,44 @@ C.forEach(c=>{c.obl=OBL[c.id]||0;
   c.bal=Math.round(sum(c.d.slice(-3))*0.22)});
 /* سجل العرض: أرقام تجريبية. في المنتج الفعلي يكون التحقق عبر الربط مع منصة عُمان للأعمال */
 const CR_DEMO={
- '1184720':{cid:'demo',tn:'سالم البلوشي للإرشاد السياحي',form:'مؤسسة فردية',act:'الإرشاد السياحي وتنظيم الرحلات',gov:'ظفار',reg:'2017-03-12',exp:'2027-03-11',st:'valid'},
- '1203391':{cid:'c2',tn:'متجر مريم للتجارة الإلكترونية',form:'شركة الشخص الواحد',act:'البيع بالتجزئة عبر الإنترنت',gov:'مسقط',reg:'2021-06-02',exp:'2027-06-01',st:'valid'},
- '1056812':{cid:'c3',tn:'خالد المعمري لصيد الأسماك',form:'مؤسسة فردية',act:'صيد الأسماك وبيعها',gov:'جنوب الشرقية',reg:'2004-01-20',exp:'2027-01-19',st:'valid'},
- '1231457':{cid:'c5',tn:'استوديو عائشة للتصميم',form:'ترخيص عمل حر',act:'التصميم الجرافيكي',gov:'مسقط',reg:'2019-09-15',exp:'2027-09-14',st:'valid'},
- '1290034':{cid:'c4',tn:'يوسف الشكيلي لخدمات التوصيل',form:'ترخيص عمل حر',act:'خدمات التوصيل',gov:'شمال الباطنة',reg:'2023-02-05',exp:'2027-02-04',st:'valid'},
- '1172269':{cid:'c6',tn:'سعيد الهنائي للتصوير',form:'مؤسسة فردية',act:'التصوير الفوتوغرافي للمناسبات',gov:'الداخلية',reg:'2018-05-27',exp:'2026-08-14',st:'expired'},
- '1248805':{cid:'c7',tn:'حلويات فاطمة المنزلية',form:'ترخيص عمل حر',act:'إعداد الحلويات في المنزل',gov:'مسقط',reg:'2020-11-08',exp:'2027-11-07',st:'valid'},
- '1009716':{cid:'c8',tn:'مزارع ناصر الرواحي',form:'مؤسسة فردية',act:'زراعة النخيل وبيع التمور',gov:'الداخلية',reg:'2001-04-03',exp:'2027-04-02',st:'valid'},
- '1000001':{any:true,tn:'سجل تجريبي ساري',form:'مؤسسة فردية',act:'أعمال حرة متنوعة',gov:'مسقط',reg:'2020-01-01',exp:'2027-12-31',st:'valid'},
- '1000002':{any:true,tn:'سجل تجريبي منتهي',form:'مؤسسة فردية',act:'أعمال حرة متنوعة',gov:'مسقط',reg:'2019-01-01',exp:'2026-05-31',st:'expired'},
- '1000003':{any:true,tn:'سجل تجريبي مشطوب',form:'مؤسسة فردية',act:'أعمال حرة متنوعة',gov:'مسقط',reg:'2018-01-01',exp:'2025-12-31',st:'struck'}};
+ '1184720':{cid:'demo',tn:'سالم البلوشي للإرشاد السياحي',form:'مؤسسة فردية',gov:'ظفار',reg:'2017-03-12',exp:'2027-03-11',st:'valid',acts:[
+   {n:'الإرشاد السياحي',code:'791102',on:'2017-04-02',st:'on',ol:'ترخيص وزارة التراث والسياحة',olx:'2027-04-01'},
+   {n:'تأجير معدات التخييم',code:'772101',on:'2025-02-10',st:'on',ol:'ترخيص بلدية ظفار',olx:'2027-02-09'}]},
+ '1203391':{cid:'c2',tn:'متجر مريم للتجارة الإلكترونية',form:'شركة الشخص الواحد',gov:'مسقط',reg:'2021-06-02',exp:'2027-06-01',st:'valid',acts:[
+   {n:'البيع بالتجزئة عبر الإنترنت',code:'479101',on:'2021-06-20',st:'on',ol:'ترخيص التجارة الإلكترونية',olx:'2027-06-19'},
+   {n:'الاستيراد والتصدير',code:'461001',on:'',st:'off',ol:'',olx:''}]},
+ '1056812':{cid:'c3',tn:'خالد المعمري لصيد الأسماك',form:'مؤسسة فردية',gov:'جنوب الشرقية',reg:'2004-01-20',exp:'2027-01-19',st:'valid',acts:[
+   {n:'صيد الأسماك البحري',code:'031101',on:'2004-02-15',st:'on',ol:'ترخيص صيد من وزارة الثروة الزراعية والسمكية',olx:'2027-02-14'}]},
+ '1231457':{cid:'c5',tn:'استوديو عائشة للتصميم',form:'ترخيص عمل حر',gov:'مسقط',reg:'2019-09-15',exp:'2027-09-14',st:'valid',acts:[
+   {n:'التصميم الجرافيكي',code:'741001',on:'2019-09-15',st:'on',ol:'ترخيص العمل الحر',olx:'2027-09-14'}]},
+ '1290034':{cid:'c4',tn:'يوسف الشكيلي لخدمات التوصيل',form:'ترخيص عمل حر',gov:'شمال الباطنة',reg:'2023-02-05',exp:'2027-02-04',st:'valid',acts:[
+   {n:'خدمات التوصيل',code:'532001',on:'2023-02-05',st:'on',ol:'ترخيص العمل الحر',olx:'2027-02-04'}]},
+ '1172269':{cid:'c6',tn:'سعيد الهنائي للتصوير',form:'مؤسسة فردية',gov:'الداخلية',reg:'2018-05-27',exp:'2026-08-14',st:'expired',acts:[
+   {n:'التصوير الفوتوغرافي للمناسبات',code:'742001',on:'2018-06-10',st:'on',ol:'ترخيص بلدية نزوى',olx:'2026-06-09'}]},
+ '1248805':{cid:'c7',tn:'حلويات فاطمة المنزلية',form:'ترخيص عمل حر',gov:'مسقط',reg:'2020-11-08',exp:'2027-11-07',st:'valid',acts:[
+   {n:'إعداد الحلويات في المنزل',code:'107101',on:'2024-03-18',st:'on',ol:'ترخيص الأعمال المنزلية من بلدية مسقط',olx:'2027-03-17'}]},
+ '1009716':{cid:'c8',tn:'مزارع ناصر الرواحي',form:'مؤسسة فردية',gov:'الداخلية',reg:'2001-04-03',exp:'2027-04-02',st:'valid',acts:[
+   {n:'زراعة النخيل',code:'012201',on:'2001-04-20',st:'on',ol:'ترخيص زراعي',olx:'2027-04-19'},
+   {n:'بيع التمور بالجملة',code:'462001',on:'2012-09-01',st:'on',ol:'ترخيص بلدية نزوى',olx:'2027-08-31'}]},
+ '1000001':{any:true,tn:'سجل تجريبي ساري',form:'مؤسسة فردية',gov:'مسقط',reg:'2020-01-01',exp:'2027-12-31',st:'valid',acts:[{n:'أعمال حرة متنوعة',code:'000000',on:'2020-01-15',st:'on',ol:'ترخيص بلدية مسقط',olx:'2027-12-31'}]},
+ '1000002':{any:true,tn:'سجل تجريبي منتهي',form:'مؤسسة فردية',gov:'مسقط',reg:'2019-01-01',exp:'2026-05-31',st:'expired',acts:[{n:'أعمال حرة متنوعة',code:'000000',on:'2019-01-15',st:'on',ol:'ترخيص بلدية مسقط',olx:'2026-05-31'}]},
+ '1000003':{any:true,tn:'سجل تجريبي مشطوب',form:'مؤسسة فردية',gov:'مسقط',reg:'2018-01-01',exp:'2025-12-31',st:'struck',acts:[{n:'أعمال حرة متنوعة',code:'000000',on:'2018-01-15',st:'off',ol:'',olx:''}]},
+ '1000004':{any:true,tn:'سجل تجريبي حديث',form:'مؤسسة فردية',gov:'مسقط',reg:'2025-01-12',exp:'2027-01-11',st:'valid',acts:[{n:'أعمال حرة متنوعة',code:'000000',on:'2025-02-01',st:'on',ol:'ترخيص بلدية مسقط',olx:'2027-01-31'}]}};
 let CRV={};try{CRV=JSON.parse(localStorage.getItem('mawj_crv')||'{}')||{}}catch(e){CRV={}}
 const saveCRV=()=>{try{localStorage.setItem('mawj_crv',JSON.stringify(CRV))}catch(e){}};
 function crVerify(no,c){const r=CR_DEMO[no];if(!r)return {no,st:'notfound',at:new Date().toISOString()};
   const own=C.find(x=>x.id===r.cid),match=!!r.any||r.cid===c.id;
-  return {no,st:r.st,match,owner:r.any?c.n:(own?own.n:'—'),tn:r.tn,form:r.form,act:r.act,gov:r.gov,reg:r.reg,exp:r.exp,at:new Date().toISOString()}}
+  return {no,st:r.st,match,owner:r.any?c.n:(own?own.n:'—'),tn:r.tn,form:r.form,act:(r.acts[0]||{}).n||'',acts:r.acts,gov:r.gov,reg:r.reg,exp:r.exp,at:new Date().toISOString()}}
+const fd=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'—';
+const yrsSince=d=>d?(Date.now()-new Date(d+'T00:00:00').getTime())/(365.25*864e5):0;
+const durTxt=y=>{const m=Math.floor(y*12+1e-6),yy=Math.floor(m/12),mm=m%12,Y=yy===1?'سنة':yy===2?'سنتان':yy<=10?yy+' سنوات':yy+' سنة',M=mm===1?'شهر':mm===2?'شهران':mm<=10?mm+' أشهر':mm+' شهراً';return yy&&mm?Y+' و'+M:yy?Y:mm?M:'أقل من شهر'};
+function crCov(v,c){if(!v||!v.acts)return null;
+  const on=v.acts.filter(a=>a.st==='on'&&a.on),main=on[0]||null,crY=yrsSince(v.reg),mY=main?yrsSince(main.on):0;
+  const sk=(c.y0||Y0)*12+(c.s||0),ek=sk+c.d.length-1,ak=main?(+main.on.slice(0,4))*12+(+main.on.slice(5,7)-1):ek+1,before=Math.max(0,Math.min(c.d.length,ak-sk));
+  const today=new Date().toISOString().slice(0,10),olBad=on.filter(a=>a.olx&&a.olx<today);
+  return {crY,mY,main,ok3:crY>=3&&mY>=3,before,inact:v.acts.filter(a=>a.st!=='on').length,olBad}}
 const crBad=v=>!!v&&v.st!=='notfound'&&(v.st!=='valid'||!v.match);
-function crTxt(v){if(!v)return 'لم يُتحقق بعد';if(v.st==='notfound')return 'غير موجود في سجل العرض';if(v.st==='expired')return 'منتهي منذ '+v.exp;if(v.st==='struck')return 'مشطوب';return v.match?'ساري حتى '+v.exp+'، ومطابق لاسم العميل':'ساري، لكن المالك ليس هذا العميل'}
+function crTxt(v){if(!v)return 'لم يُتحقق بعد';if(v.st==='notfound')return 'غير موجود في سجل العرض';if(v.st==='expired')return 'منتهي منذ '+fd(v.exp);if(v.st==='struck')return 'مشطوب';return v.match?'ساري حتى '+fd(v.exp)+'، ومطابق لاسم العميل':'ساري، لكن المالك ليس هذا العميل'}
 const PROF={demo:[38,9,'0471'],c2:[29,5,'1188'],c3:[46,22,'0093'],c5:[33,7,'0642'],c4:[27,3,'1520'],c6:[35,8,'0817'],c7:[41,6,'0955'],c8:[52,25,'0216']};
 const MAL={demo:[712,2.1,0,1,1],c2:[768,1.2,0,2,0],c3:[655,3.8,0,1,2],c5:[735,1.6,0,0,1],c4:[548,9.5,2,3,4],c6:[690,2.7,0,2,1],c7:[745,1.4,0,1,0],c8:[670,3.1,1,2,1]};
 const SRC={demo:[14,22],c2:[140,4],c3:[6,38],c5:[11,27],c4:[1,100],c6:[23,15],c7:[60,9],c8:[4,45]};
@@ -770,7 +795,8 @@ function credit(c){
   F.push({n:'تنوع مصادر الدخل',v:c.src.n+' مصدر، أكبرها '+c.src.top+'%',p:c.src.top<20?10:c.src.top<35?7:c.src.top<60?4:1,max:10});
   F.push({n:'الالتزامات الحالية',v:pct(dbr0)+' من الدخل',p:dbr0<0.05?15:dbr0<0.15?11:dbr0<0.3?6:2,max:15});
   {const bc=(m&&m.bounced)||c.bounced||0;if(bc)F.push({n:'شيكات مرتجعة',v:bc+' شيك',p:-4*bc,max:0});}
-  const crv=CRV[c.id],crb=crBad(crv);if(crv&&crv.st!=='notfound')F.push(crb?{n:'السجل التجاري',v:crTxt(crv),p:-10,max:0}:{n:'السجل التجاري',v:'ساري ومطابق',p:5,max:5});
+  const crv=CRV[c.id],crb=crBad(crv);if(crv&&crv.st!=='notfound'){F.push(crb?{n:'السجل التجاري',v:crTxt(crv),p:-10,max:0}:{n:'السجل التجاري',v:'ساري ومطابق',p:5,max:5});
+    const cv2=crCov(crv,c);if(cv2&&!crb)F.push(cv2.ok3?{n:'مدة النشاط المفعّل',v:durTxt(cv2.mY)+'، يغطي فترة الكشف',p:5,max:5}:{n:'مدة النشاط المفعّل',v:cv2.main?durTxt(cv2.mY)+' فقط، أقل من 3 سنوات':'لا يوجد نشاط مفعّل',p:cv2.mY>=1?2:0,max:5});}
   const maxPts=sum(F.map(f=>f.max)),score=Math.max(0,Math.round(sum(F.map(f=>f.p))/maxPts*100));
   const grade=a.stress?'E':score>=80?'A':score>=68?'B':score>=55?'C':score>=45?'D':'E';
   const factor=crb?0:grade==='D'?0.8:grade==='E'?0:1;
@@ -1197,10 +1223,27 @@ function renderCR(){
   const v=CRV[cust.id],st=$('crSt');$('crErr').textContent='';$('crNo').value=v?v.no:(cust.cr||'');
   st.textContent=!v?'لم يُتحقق بعد':v.st==='valid'&&v.match?'ساري ومطابق':v.st==='notfound'?'غير موجود':v.st==='valid'?'المالك غير مطابق':v.st==='expired'?'منتهي':'مشطوب';
   st.className='status '+(!v||v.st==='notfound'?'':crBad(v)?'warn':'ok');
+  $('crActs').hidden=true;
   if(!v){kv($('crKv'),[['الحالة','اضغط «تحقق» لمطابقة السجل مع بيانات العميل']]);return}
   if(v.st==='notfound'){kv($('crKv'),[['الرقم',v.no],['النتيجة','الرقم غير موجود في سجل العرض. في المنتج الفعلي يُطابق مباشرة مع منصة عُمان للأعمال.'],['وقت التحقق',dt(v.at)]]);return}
   const yrs=Math.max(0,new Date().getFullYear()-+v.reg.slice(0,4));
-  kv($('crKv'),[['الرقم',v.no],['الاسم التجاري',v.tn],['الشكل القانوني',v.form],['المالك',v.owner+(v.match?'، مطابق':'، غير مطابق لاسم العميل')],['النشاط المسجل',v.act],['المحافظة',v.gov],['تاريخ التسجيل',v.reg+' ('+yrs+' سنوات)'],['تاريخ الانتهاء',v.exp+(v.st==='expired'?'، منتهي':'')],['وقت التحقق',dt(v.at)]]);
+  kv($('crKv'),[['الرقم',v.no],['الاسم التجاري',v.tn],['الشكل القانوني',v.form],['المالك',v.owner+(v.match?'، مطابق':'، غير مطابق لاسم العميل')],['الأنشطة المسجلة',v.acts?v.acts.length+' (المفعّل منها '+v.acts.filter(a=>a.st==='on').length+')':v.act],['المحافظة',v.gov],['تاريخ التسجيل',fd(v.reg)+' ('+durTxt(yrsSince(v.reg))+')'],['تاريخ الانتهاء',fd(v.exp)+(v.st==='expired'?'، منتهي':'')],['وقت التحقق',dt(v.at)]]);
+  const cv=crCov(v,cust),ab=$('crActs');
+  if(cv){ab.hidden=false;
+    const at=$('crActRows');at.innerHTML=v.acts.map(()=>'<tr><td></td><td></td><td class="num"></td><td class="num"></td><td></td><td class="small"></td></tr>').join('');
+    v.acts.forEach((a,i)=>{const k=at.rows[i].cells,y=a.st==='on'?yrsSince(a.on):0,olx=a.olx&&a.olx<new Date().toISOString().slice(0,10);
+      k[0].textContent=a.n+(i===0?' (الرئيسي)':'');k[1].innerHTML='<span class="status '+(a.st==='on'?'ok':'warn')+'"></span>';k[1].firstChild.textContent=a.st==='on'?'مفعّل':'غير مفعّل';
+      k[2].textContent=fd(a.on);k[3].textContent=a.st==='on'?durTxt(y):'—';k[4].innerHTML='<span class="status '+(a.st==='on'&&y>=3?'ok':'warn')+'"></span>';k[4].firstChild.textContent=a.st==='on'?(y>=3?'نعم':'لا'):'—';
+      k[5].textContent=a.ol?a.ol+(a.olx?(olx?'، منتهي منذ ':'، ساري حتى ')+fd(a.olx):''):'لا يوجد ترخيص تشغيلي'});label(at);
+    const ns=[];
+    ns.push({ok:cv.crY>=3,t:'عمر السجل التجاري '+durTxt(cv.crY)+(cv.crY>=3?'، أكثر من 3 سنوات.':'، أقل من 3 سنوات.')});
+    if(cv.main)ns.push({ok:cv.mY>=3,t:cv.mY>=3?'النشاط الرئيسي مفعّل منذ '+durTxt(cv.mY)+'، ويغطي فترة الكشف كاملة.':'النشاط الرئيسي مفعّل منذ '+fd(cv.main.on)+' فقط ('+durTxt(cv.mY)+'). '+(cv.before?durTxt(cv.before/12)+' من الكشف قبل تاريخ التفعيل، والإيداعات فيها ليست من نشاط مرخص.':'')});
+    else ns.push({ok:false,t:'لا يوجد نشاط مفعّل في السجل.'});
+    if(cv.inact)ns.push({ok:null,t:cv.inact+' نشاط مسجل وغير مفعّل، لا يُحتسب دخله.'});
+    if(cv.olBad.length)ns.push({ok:false,t:'ترخيص تشغيلي منتهي: '+cv.olBad.map(a=>a.n).join('، ')+'.'});
+    const ul=$('crNotes');ul.innerHTML=ns.map(()=>'<li><span class="status"></span><span></span></li>').join('');
+    ns.forEach((x,i)=>{const li=ul.children[i];li.children[0].className='status '+(x.ok===true?'ok':x.ok===false?'warn':'');li.children[0].textContent=x.ok===true?'مستوفى':x.ok===false?'انتبه':'معلومة';li.children[1].textContent=x.t});
+  }else ab.hidden=true;
   if(crBad(v))$('crErr').textContent=v.st==='expired'?'السجل التجاري منتهي. لا يُعرض قرض قبل تجديده.':v.st==='struck'?'السجل التجاري مشطوب. لا يُعرض قرض.':'السجل لا يعود لهذا العميل. تحقق من الرقم مع العميل.';
 }
 $('crBtn').addEventListener('click',()=>{
@@ -1374,7 +1417,7 @@ function reportHTML(R){
   const yrs=[0,1,2].map(i=>{const seg=R.b.fc.slice(i*12,i*12+12);return `<tr><td>${R.b.startYear+i}</td><td class="num">${esc(fmt(sum(seg)))}</td><td class="num">${esc(fmt(sum(seg)/12))}</td></tr>`}).join('');
   return `<div><span class="muted">التقرير الائتماني، موج، نسخة العرض، ${esc(R.date)}</span><h2 style="margin-top:6px">${esc(c.n)}</h2><p class="muted">${esc(c.r)}${c.uploaded?'، من كشف حساب مرفوع':'، حساب ••••'+esc(ACN[c.id])}</p></div>
 <div style="display:flex;gap:16px;align-items:center"><span class="grade g-${R.cr.grade}">${R.cr.grade}</span><div><b>${esc(R.cr.txt)}</b><div class="muted">${R.cr.score} نقطة من 100</div></div></div>
-<section><h3>بيانات العميل</h3>${kvh([['العمر',c.age?c.age+' سنة':'غير مدخل'],['سنوات في النشاط',c.yrs||'غير مدخل'],['ترخيص العمل الحر',c.lic],['التزامات شهرية حالية',fmt(c.obl)],['أشهر الكشف',c.d.length],['السجل التجاري',(CRV[c.id]?CRV[c.id].no+'، ':'')+crTxt(CRV[c.id])]])}</section>
+<section><h3>بيانات العميل</h3>${kvh([['العمر',c.age?c.age+' سنة':'غير مدخل'],['سنوات في النشاط',c.yrs||'غير مدخل'],['ترخيص العمل الحر',c.lic],['التزامات شهرية حالية',fmt(c.obl)],['أشهر الكشف',c.d.length],['السجل التجاري',(CRV[c.id]?CRV[c.id].no+'، ':'')+crTxt(CRV[c.id])],['مدة النشاط المفعّل',(()=>{const q=crCov(CRV[c.id],c);return !q?'لم يُتحقق':q.main?durTxt(q.mY)+(q.ok3?'، يغطي فترة الكشف':'، أقل من 3 سنوات'):'لا يوجد نشاط مفعّل'})()]])}</section>
 <section><h3>ملاءة</h3>${R.m.score?kvh([['درجة ملاءة',R.m.score+' من 900'],['احتمال التعثر',R.m.pd!=null?R.m.pd+'%':'غير مدخل'],['تسهيلات قائمة',R.m.fac??'غير مدخل'],['شيكات مرتجعة',R.m.bounced??0],['استعلامات آخر 6 أشهر',R.m.inq??'غير مدخل']]):'<p class="muted">غير متوفرة. التقييم محسوب بدونها.</p>'}</section>
 <section><h3>الدخل والتدفق النقدي (آخر 12 شهر)</h3>${kvh([['الإيداعات',fmt(R.cr.in12)],['المصروفات',fmt(R.cr.out12)],['صافي التدفق الشهري',fmt(R.cr.net)],['معامل تذبذب الدخل',R.cr.cv.toFixed(2)],['مصادر الدخل',c.src.n+' مصدر، أكبرها '+c.src.top+'%']])}</section>
 ${c.stmt?`<section><h3>تحليل كشف الحساب</h3>${kvh([['جودة القراءة',c.stmt.q.lvl+(c.stmt.q.recon!=null?'، مطابقة الرصيد '+c.stmt.q.recon+'%':'')],['أكبر مصادر الدخل',c.stmt.incSrc.slice(0,3).map(g=>g.name+' '+g.share+'%').join('، ')],['الإيداع النقدي من الدخل',c.stmt.cashIn+'%'],['أكبر فئة مصروفات',c.stmt.expCat[0]?c.stmt.expCat[0].k+' '+c.stmt.expCat[0].share+'%':'—'],['أقوى وأضعف شهر',MF[c.stmt.best]+'، '+MF[c.stmt.worst]]])}${c.stmt.flags.filter(f=>f.l==='warn').length?'<ul>'+c.stmt.flags.filter(f=>f.l==='warn').map(f=>'<li>'+esc(f.t)+'</li>').join('')+'</ul>':''}${c.auto&&c.auto.ai&&c.auto.ai.rec?'<p class="muted">توصية موج: '+esc(c.auto.ai.rec)+'</p>':''}</section>`:''}
@@ -1431,7 +1474,7 @@ function renderReview(){
   else{
     $('rvOpen').hidden=false;const o=offerFor(c,r.term,r.obl||0,r.amount),cr=o.cr,b=o.base,safe=safeAmount(o),fy=b.fc.slice(0,12),dbr=(sum(o.inst.slice(0,12))/12+(r.obl||0))/Math.max(1,sum(fy)/12);
     $('rvGr').textContent=cr.grade;$('rvGr').className='grade g-'+cr.grade;
-    kv($('rvModel'),[['النقاط',cr.score+' نقطة من 100'],['الحد الأقصى حسب النموذج',o.blocked?'لا يوصي بقرض':fmt(o.max)],['المبلغ الآمن عند انخفاض الدخل 20%',o.blocked?'—':fmt(safe)],['متوسط الدخل المتوقع (السنة الأولى)',fmt(sum(fy)/12)],['عبء الدين في السنة الأولى',Math.round(dbr*100)+'%'],['دقة توقع الدخل',b.acc==null?'غير متاحة':Math.round(b.acc)+'%'],['درجة ملاءة',c.malaa&&c.malaa.score?c.malaa.score:'غير متوفرة'],['السجل التجاري',crTxt(CRV[c.id])]]);
+    kv($('rvModel'),[['النقاط',cr.score+' نقطة من 100'],['الحد الأقصى حسب النموذج',o.blocked?'لا يوصي بقرض':fmt(o.max)],['المبلغ الآمن عند انخفاض الدخل 20%',o.blocked?'—':fmt(safe)],['متوسط الدخل المتوقع (السنة الأولى)',fmt(sum(fy)/12)],['عبء الدين في السنة الأولى',Math.round(dbr*100)+'%'],['دقة توقع الدخل',b.acc==null?'غير متاحة':Math.round(b.acc)+'%'],['درجة ملاءة',c.malaa&&c.malaa.score?c.malaa.score:'غير متوفرة'],['السجل التجاري',crTxt(CRV[c.id])],['مدة النشاط المفعّل',(()=>{const q=crCov(CRV[c.id],c);return !q?'لم يُتحقق':q.main?durTxt(q.mY)+(q.ok3?'، أكثر من 3 سنوات':'، أقل من 3 سنوات'):'لا يوجد نشاط مفعّل'})()]]);
     let rec,sug=r.amount;
     if(cr.crb){rec='السجل التجاري للعميل غير ساري ('+crTxt(CRV[c.id])+'). التوصية: الرفض أو التعليق لحين تصحيح السجل.';sug=0}
     else if(o.blocked){rec='النموذج لا يوصي بقرض لهذا العميل حالياً. التوصية: الرفض.';sug=0}
@@ -1439,6 +1482,7 @@ function renderReview(){
     else if(r.amount>safe+1){rec='المبلغ ضمن الحد الأقصى، لكنه لا يتحمل انخفاض الدخل 20%. التوصية: اعتماد '+fmt(safe)+' أو الاعتماد مع متابعة.';sug=safe}
     else rec='المبلغ ضمن قدرة السداد ويتحمل انخفاض الدخل 20%. التوصية: الاعتماد.';
     if(!CRV[c.id])rec+=' تنبيه: لم يُتحقق من السجل التجاري للعميل بعد.';
+    else{const q=crCov(CRV[c.id],c);if(q&&!cr.crb&&!q.ok3)rec+=' تنبيه: النشاط المفعّل أقل من 3 سنوات'+(q.before?'، و'+durTxt(q.before/12)+' من الكشف قبل تفعيله':'')+'.'}
     $('rvRec').textContent=rec;$('rvAmt').value=sug&&sug<r.amount?sug:Math.max(500,Math.floor(r.amount*0.8/100)*100);$('rvAmt').max=r.amount-100;
     const st=stressTest(o),t=$('rvStress');t.innerHTML=st.map(()=>'<tr><td></td><td class="num"></td><td class="num"></td><td></td></tr>').join('');
     st.forEach((x,i)=>{const k=t.rows[i].cells;k[0].textContent=x.d?'انخفاض '+Math.round(x.d*100)+'%':'حسب التوقع';k[1].textContent=Math.round(x.mx*100)+'%';k[2].textContent=x.over;k[3].textContent=x.res});label(t);
