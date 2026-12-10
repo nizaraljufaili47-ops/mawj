@@ -296,6 +296,10 @@ body.mgr .emp-only{display:none!important}
 .navi .cnt{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;padding:0 .35em;margin-inline-start:var(--space-2xs);border-radius:99px;background:var(--brand-3);color:var(--color-accent-ink);font-size:var(--text-xs);font-weight:600}
 fieldset.dec{border:0;padding:0;margin:0;display:flex;gap:var(--space-lg);flex-wrap:wrap}
 #logF{margin-bottom:var(--space-md)}
+.backbtn{display:inline-flex;align-items:center;gap:var(--space-2xs);min-height:38px;padding:0 var(--space-md) 0 var(--space-sm)}
+.backbtn[hidden]{display:none}
+.backbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:600px){.backbtn span{display:none}.backbtn{padding:0 var(--space-sm)}}
 </style>
 </head>
 <body>
@@ -333,6 +337,7 @@ fieldset.dec{border:0;padding:0;margin:0;display:flex;gap:var(--space-lg);flex-w
 <div class="app" id="vApp" hidden>
   <header class="top">
     <div class="mark"><span class="logo" role="img" aria-label="موج"><svg class="lm" viewBox="0 0 734 386" aria-hidden="true"><use href="#mawjMark"/></svg><svg class="lw" viewBox="0 0 882 433" aria-hidden="true"><use href="#mawjWord"/></svg></span></div>
+    <button class="btn ghost backbtn" type="button" id="backBtn" hidden title="الرجوع للصفحة السابقة (Alt + السهم الأيمن)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span>رجوع</span></button>
     <span class="env">نسخة العرض، بيانات تجريبية</span><div class="who"><div><div id="whoName">موظف الائتمان</div><div class="role" id="whoRole">قسم الائتمان الشخصي</div></div><span class="avatar" aria-hidden="true" id="whoAv">م</span><button class="btn ghost" type="button" id="logout">خروج</button></div>
   </header>
   <div class="shell">
@@ -1115,8 +1120,8 @@ $('impFile').addEventListener('change',()=>{const f=$('impFile').files[0];if(f)$
 const USERS={bank:{u:'bank',name:'موظف الائتمان',role:'قسم الائتمان الشخصي',av:'م',mgr:false},manager:{u:'manager',name:'مدير الاعتماد',role:'لجنة اعتماد التمويل الشخصي',av:'ع',mgr:true}};
 $('useDemo').addEventListener('click',()=>{$('lUser').value='bank';$('lPass').value='nbo2026';$('fLogin').requestSubmit()});
 $('useMgr').addEventListener('click',()=>{$('lUser').value='manager';$('lPass').value='nbo2026';$('fLogin').requestSubmit()});
-$('fLogin').addEventListener('submit',e=>{e.preventDefault();const uu=USERS[$('lUser').value.trim().toLowerCase()];if(uu&&$('lPass').value==='nbo2026'){$('lErr').textContent='';me=uu;$('whoName').textContent=me.name;$('whoRole').textContent=me.role;$('whoAv').textContent=me.av;document.body.classList.toggle('mgr',me.mgr);$('vAuth').hidden=true;$('vApp').hidden=false;cust=null;logA('تسجيل الدخول','',null);buildRail();go(me.mgr?'requests':'list')}else $('lErr').textContent='اسم المستخدم أو الرمز غير صحيح.'});
-$('logout').addEventListener('click',()=>{logA('تسجيل الخروج','',null);me=null;document.body.classList.remove('mgr');cust=null;$('vApp').hidden=true;$('vAuth').hidden=false;$('lPass').value='';window.scrollTo(0,0)});
+$('fLogin').addEventListener('submit',e=>{e.preventDefault();const uu=USERS[$('lUser').value.trim().toLowerCase()];if(uu&&$('lPass').value==='nbo2026'){$('lErr').textContent='';me=uu;$('whoName').textContent=me.name;$('whoRole').textContent=me.role;$('whoAv').textContent=me.av;document.body.classList.toggle('mgr',me.mgr);$('vAuth').hidden=true;$('vApp').hidden=false;cust=null;logA('تسجيل الدخول','',null);NAV=[];cur=null;buildRail();go(me.mgr?'requests':'list')}else $('lErr').textContent='اسم المستخدم أو الرمز غير صحيح.'});
+$('logout').addEventListener('click',()=>{logA('تسجيل الخروج','',null);me=null;NAV=[];cur=null;$('backBtn').hidden=true;document.body.classList.remove('mgr');cust=null;$('vApp').hidden=true;$('vAuth').hidden=false;$('lPass').value='';window.scrollTo(0,0)});
 
 /* nav */
 function buildRail(){
@@ -1128,7 +1133,9 @@ function buildRail(){
 }
 function bindGo(root){root.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)))}
 bindGo(document);
-function go(v){
+let NAV=[],cur=null;
+function go(v,o){
+  o=o||{};
   if(['sum','stmt','income','forecast','offer','alerts','risk','report'].includes(v)&&!cust)v='list';
   if(me&&me.mgr&&(v==='add'||v==='ask'))v='list';if(v==='review'&&(!me||!me.mgr||!rvReq))v='requests';
   if(cust&&VLOG[v])logA(VLOG[v]);
@@ -1136,7 +1143,23 @@ function go(v){
   view=v;document.querySelectorAll('#main>section').forEach(s=>s.hidden=s.dataset.v!==v);
   document.querySelectorAll('#rail .navi').forEach(b=>{if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   refresh();window.scrollTo(0,0);
+  const now={v:view,cid:cust?cust.id:null};
+  if(!o.back&&cur&&(cur.v!==now.v||cur.cid!==now.cid)){NAV.push(cur);if(NAV.length>60)NAV.shift();try{history.pushState({mawj:NAV.length},'')}catch(e){}}
+  cur=now;$('backBtn').hidden=!NAV.length;
 }
+function goBack(){
+  while(NAV.length){
+    const p=NAV.pop(),c=p.cid?C.find(x=>x.id===p.cid):null;
+    if(p.cid&&!c)continue;
+    if(p.v==='review'&&!rvReq)continue;
+    if(c!==cust){cust=c;amtSel=null;yrSel=null;monSel=null;if(c){$('obl').value=c.obl;$('term').value='36'}buildRail()}
+    go(p.v,{back:true});return;
+  }
+  $('backBtn').hidden=true;
+}
+$('backBtn').addEventListener('click',goBack);
+window.addEventListener('popstate',()=>{if(me&&NAV.length)goBack()});
+document.addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowRight'&&me&&NAV.length){e.preventDefault();goBack()}});
 const VLOG={report:'الاطلاع على التقرير الائتماني',offer:'فتح عرض القرض',stmt:'الاطلاع على تحليل الكشف',risk:'الاطلاع على المخاطر والالتزامات'};
 function openClient(c){cust=c;logA('فتح ملف العميل');amtSel=null;yrSel=null;monSel=null;$('obl').value=c.obl;$('term').value='36';buildRail();go('sum')}
 function refresh(){
