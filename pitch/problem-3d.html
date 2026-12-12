@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>موج: المشكلة</title>
+<style>
+@font-face{font-family:'Readex Pro';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/readex-pro@5.3.1/files/readex-pro-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:'Readex Pro';font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/readex-pro@5.3.1/files/readex-pro-arabic-500-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:'Readex Pro';font-weight:600;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/readex-pro@5.3.1/files/readex-pro-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:'Readex Pro';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/readex-pro@5.3.1/files/readex-pro-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2014,U+2018-201E,U+2026,U+2212}
+@font-face{font-family:'Readex Pro';font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/readex-pro@5.3.1/files/readex-pro-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2014,U+2018-201E,U+2026,U+2212}
+@font-face{font-family:'Readex Pro';font-weight:600;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/readex-pro@5.3.1/files/readex-pro-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2014,U+2018-201E,U+2026,U+2212}
+:root{
+  --navy:#0B1A3B;--ink2:#34425E;--muted:#5F6B84;--rule:#DCE2EB;--fog:#F3F5F9;--paper:#FDFDFF;
+  --blue:#2E57E8;--sky:#2A9BF2;--teal:#1ECDB9;--tealD:#0E8F7E;--amber:#C9741A;--amberS:#FBEEDC;
+  --red:#D24B4B;--redS:#FBE7E7;--blueS:#E8EEFD;--tealS:#E2F6F2;--on:#C9D3E8;
+  --font:'Readex Pro',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--navy)}
+body{font-family:var(--font);color:var(--navy);-webkit-font-smoothing:antialiased}
+.frame{position:fixed;inset:0;display:grid;place-items:center}
+.stage{width:1920px;height:1080px;background:var(--fog);position:relative;transform-origin:center;padding:56px 96px 40px;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,.pain:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.num{font-variant-numeric:tabular-nums}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+.top{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:14px}.logo .m{height:30px;width:auto}.logo .w{height:42px;width:auto}
+.tag{display:flex;align-items:center;gap:14px;font-size:21px;color:var(--muted)}
+.tag b{font-weight:500;color:var(--blue);background:var(--blueS);padding:8px 18px;border-radius:8px}
+h1{font-size:58px;font-weight:600;line-height:1.2;margin-top:26px}
+h1 em{font-style:normal;color:var(--blue)}
+.lead{font-size:24px;line-height:1.6;color:var(--ink2);margin-top:12px;max-width:1500px}
+
+.body{display:grid;grid-template-columns:720px 1fr;gap:40px;margin-top:28px;flex:1;min-height:0}
+
+/* pains: flip cards */
+.pains{display:grid;animation:fade .7s .15s both;gap:14px;align-content:start;perspective:1400px}
+.pain{user-select:none;position:relative;height:150px;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.2,1);cursor:pointer;border-radius:16px}
+.pain.flip{transform:rotateX(180deg)}
+.face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:22px 26px;display:grid;grid-template-columns:56px 1fr;gap:20px;align-items:center}
+.front{transform:translateZ(1px);background:var(--paper);box-shadow:inset 0 0 0 1px var(--rule),0 1px 2px rgb(11 26 59 / .05)}
+.back{background:var(--navy);color:var(--paper);transform:rotateX(180deg);grid-template-columns:1fr}
+.n{width:56px;height:56px;border-radius:14px;background:var(--navy);color:var(--paper);display:grid;place-items:center;font-size:26px;font-weight:600}
+.pain h3{font-size:27px;font-weight:600;line-height:1.3}
+.pain p{font-size:20px;line-height:1.55;color:var(--ink2);margin-top:4px}
+.back p{color:var(--on);font-size:20px;margin:0}
+.back b{color:var(--teal);font-weight:600}
+.hint{font-size:16px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.hint i{width:8px;height:8px;border-radius:50%;background:var(--sky);display:inline-block}
+.result{margin-top:4px;padding:20px 26px;border-radius:16px;background:linear-gradient(90deg,var(--blue),#1F44C4);color:var(--paper);font-size:23px;line-height:1.55}
+.result b{font-weight:600}
+
+/* 3d chart */
+.viz{background:var(--paper);border-radius:20px;box-shadow:inset 0 0 0 1px var(--rule);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.vh{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 28px 0;gap:20px}
+.vh h3{font-size:24px;font-weight:600}
+.vh .sub{font-size:17px;color:var(--muted);margin-top:4px}
+.toggles{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.tg{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:17px;background:var(--fog);box-shadow:inset 0 0 0 1px var(--rule);transition:opacity .2s,background-color .2s}
+.tg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tg[aria-pressed=false]{opacity:.45}
+.scene{flex:1;position:relative;perspective:1500px;perspective-origin:50% 30%;touch-action:none;cursor:grab;user-select:none}
+.scene.drag{cursor:grabbing}
+.world{position:absolute;left:50%;top:64%;width:0;height:0;transform-style:preserve-3d;direction:ltr}
+.floor{position:absolute;transform-style:preserve-3d}
+.tile{position:absolute;border-radius:4px}
+.bar{position:absolute;transform-style:preserve-3d;transition:opacity .35s}
+.bar .f{position:absolute;backface-visibility:visible}
+.bar.off{opacity:0;pointer-events:none}
+.lbl{position:absolute;font-size:16px;color:var(--muted);white-space:nowrap;transform-style:preserve-3d}
+.gapflag{position:absolute;font-size:14px;font-weight:600;color:var(--red);white-space:nowrap}
+.legend{display:flex;gap:26px;align-items:center;padding:0 28px 18px;font-size:18px;color:var(--ink2)}
+.legend b{font-weight:600;color:var(--navy)}
+.legend .warn{color:var(--red)}
+.tip{position:absolute;pointer-events:none;background:var(--navy);color:var(--paper);padding:10px 14px;border-radius:10px;font-size:16px;line-height:1.5;opacity:0;transition:opacity .15s;white-space:nowrap;z-index:5}
+.tip b{color:var(--teal);font-weight:600}
+.dragnote{position:absolute;bottom:12px;left:28px;font-size:15px;color:var(--muted)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.stat{background:var(--paper);border-radius:16px;box-shadow:inset 0 0 0 1px var(--rule);padding:16px 22px;transition:transform .25s}
+.stat .v{font-size:40px;font-weight:600;color:var(--blue);line-height:1.15}
+.stat .v.a{color:var(--amber)}
+.stat p{font-size:17px;line-height:1.45;color:var(--ink2);margin-top:2px}
+
+.foot{margin-top:18px;display:flex;justify-content:space-between;gap:40px;font-size:15px;color:var(--muted);line-height:1.5;padding-top:12px;border-top:1px solid var(--rule)}
+
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.pain.in,.stat.in{animation-name:fade}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.in{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){.in{animation:none}.pain{transition:none}}
+</style>
+</head>
+<body>
+<div class="frame"><div class="stage" id="stage">
+  <div class="top">
+    <div class="logo" aria-label="موج"><svg class="m" viewBox="0 0 734 386" aria-hidden="true"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="734" y1="0" y2="0"><stop offset="0" stop-color="#1ECDB9"/><stop offset=".5" stop-color="#2A9BF2"/><stop offset="1" stop-color="#2E57E8"/></linearGradient></defs><path fill="url(#g)" fill-rule="evenodd" d="M0,302 0,317 1,318 2,325 8,337 11,340 11,341 20,350 33,357 39,358 40,359 46,359 47,360 55,360 56,359 62,359 63,358 71,356 77,353 83,348 84,348 107,326 108,326 119,316 120,316 130,308 133,307 135,305 139,303 141,303 147,300 158,300 159,301 165,302 168,304 170,304 176,307 178,309 181,310 183,312 191,316 193,318 200,322 203,325 204,325 206,327 207,327 209,329 216,333 219,336 220,336 240,350 243,351 248,355 253,357 255,359 277,370 279,370 284,373 286,373 287,374 289,374 290,375 292,375 293,376 295,376 296,377 298,377 302,379 305,379 309,381 313,381 314,382 318,382 319,383 324,383 325,384 332,384 333,385 370,385 371,384 385,383 386,382 391,382 392,381 396,381 397,380 406,379 407,378 410,378 411,377 414,377 415,376 418,376 419,375 422,375 423,374 426,374 427,373 430,373 431,372 434,372 435,371 438,371 442,369 445,369 446,368 449,368 450,367 454,367 455,366 458,366 459,365 463,365 464,364 468,364 469,363 473,363 474,362 479,362 480,361 496,360 497,359 514,359 515,358 540,358 541,359 583,359 584,360 684,360 685,359 693,359 694,358 702,356 710,352 722,341 722,340 725,337 727,332 729,330 729,328 730,327 730,325 732,321 732,317 733,316 733,302 732,301 732,297 730,293 730,290 727,284 723,279 723,278 713,268 705,264 703,262 701,262 697,260 694,260 693,259 688,259 687,258 567,258 566,257 498,257 497,258 485,258 484,259 476,259 475,260 468,260 467,261 462,261 461,262 455,262 454,263 445,264 444,265 441,265 440,266 431,267 430,268 427,268 426,269 423,269 422,270 419,270 418,271 411,272 407,274 403,274 399,276 395,276 391,278 387,278 386,279 383,279 382,280 379,280 378,281 373,281 372,282 367,282 366,283 359,283 358,284 345,284 344,283 338,283 337,282 333,282 329,280 326,280 318,276 316,276 312,274 310,272 303,269 301,267 293,263 291,261 287,259 284,256 283,256 281,254 280,254 278,252 277,252 275,250 268,246 265,243 264,243 262,241 255,237 249,232 246,231 236,224 231,222 229,220 224,218 222,216 218,214 216,214 209,210 207,210 204,208 202,208 199,206 197,206 193,204 190,204 189,203 183,202 182,201 179,201 178,200 173,200 172,199 165,199 164,198 141,198 140,199 134,199 133,200 128,200 127,201 124,201 123,202 119,202 118,203 116,203 115,204 107,206 104,208 102,208 95,212 93,212 91,214 89,214 87,216 75,222 73,224 69,226 66,229 65,229 62,232 61,232 58,235 57,235 48,243 47,243 32,257 31,257 16,272 15,272 15,273 9,279 8,282 6,284 3,290 3,293 1,296 1,301ZM0,104 0,119 1,120 1,124 2,125 3,130 7,138 10,141 10,142 13,145 13,146 21,153 32,159 38,160 39,161 43,161 44,162 58,162 59,161 63,161 64,160 69,159 72,157 74,157 76,155 79,154 82,151 83,151 105,130 106,130 111,125 112,125 117,120 118,120 126,113 127,113 132,109 142,104 148,103 149,102 156,102 157,103 161,103 162,104 164,104 167,106 169,106 179,111 184,115 187,116 189,118 192,119 194,121 201,125 204,128 211,132 214,135 215,135 217,137 218,137 241,153 244,154 251,159 256,161 258,163 274,171 276,171 286,176 288,176 289,177 291,177 292,178 294,178 295,179 297,179 301,181 304,181 308,183 312,183 313,184 316,184 317,185 322,185 323,186 329,186 330,187 342,187 343,188 360,188 361,187 373,187 374,186 380,186 381,185 393,184 394,183 403,182 404,181 407,181 408,180 411,180 412,179 415,179 416,178 419,178 420,177 424,177 428,175 431,175 432,174 435,174 436,173 439,173 440,172 443,172 444,171 447,171 448,170 451,170 452,169 455,169 456,168 459,168 460,167 465,167 466,166 469,166 470,165 475,165 476,164 481,164 482,163 500,162 501,161 566,161 567,162 687,162 688,161 694,161 695,160 697,160 698,159 700,159 701,158 705,157 707,155 713,152 717,148 719,147 719,146 724,141 725,138 727,136 730,130 730,127 731,126 731,124 732,123 732,119 733,118 733,105 732,104 732,99 731,98 730,93 725,83 722,80 722,79 715,72 714,72 711,69 708,68 706,66 702,64 700,64 696,62 693,62 692,61 684,61 683,60 556,60 555,59 504,59 503,60 488,60 487,61 470,62 469,63 464,63 463,64 457,64 456,65 452,65 451,66 446,66 445,67 442,67 441,68 437,68 436,69 433,69 432,70 428,70 424,72 420,72 419,73 412,74 408,76 405,76 404,77 401,77 400,78 397,78 396,79 393,79 392,80 389,80 388,81 385,81 384,82 380,82 379,83 375,83 374,84 369,84 368,85 362,85 361,86 342,86 341,85 336,85 335,84 332,84 331,83 325,82 322,80 320,80 304,72 302,70 299,69 297,67 294,66 292,64 285,60 282,57 281,57 279,55 278,55 276,53 269,49 266,46 265,46 242,30 239,29 232,24 227,22 225,20 213,14 211,14 208,12 206,12 198,8 196,8 192,6 189,6 185,4 181,4 180,3 177,3 176,2 170,2 169,1 160,1 159,0 146,0 145,1 137,1 136,2 129,2 128,3 125,3 124,4 117,5 116,6 108,8 105,10 103,10 100,12 98,12 86,18 84,20 79,22 74,26 71,27 68,30 67,30 61,35 60,35 46,47 45,47 39,53 38,53 10,80 10,81 8,83 7,86 4,90 4,92 3,93 3,95 1,99 1,103Z"/></svg><svg class="w" viewBox="0 0 882 433" aria-hidden="true"><path fill="#0B1A3B" fill-rule="evenodd" d="M154,249 145,254 138,261 133,270 132,276 131,277 131,289 132,290 132,293 133,294 134,299 136,301 137,304 142,310 143,310 146,313 153,317 155,317 159,319 166,319 167,320 169,319 176,319 177,318 182,317 189,313 197,305 201,298 201,296 203,292 203,288 204,287 204,280 203,279 203,274 202,273 202,271 198,263 195,260 195,259 192,256 191,256 188,253 187,253 183,250 181,250 177,248 174,248 173,247 162,247 161,248ZM323,111 325,135 326,136 326,139 327,140 327,143 328,144 329,150 331,153 332,158 337,168 339,170 343,178 346,181 346,182 349,185 349,186 364,201 365,201 375,209 378,210 380,212 394,219 399,220 402,222 408,223 409,224 412,224 413,225 424,226 425,227 450,227 451,226 457,226 458,225 462,225 463,224 470,223 471,222 476,221 479,219 481,219 486,216 488,218 488,266 487,267 487,274 486,275 485,280 480,290 469,302 468,302 465,305 455,310 449,311 448,312 442,312 441,313 397,313 396,314 393,314 383,319 376,326 372,334 372,336 371,337 371,343 370,344 370,346 371,347 371,352 372,353 372,355 373,356 373,358 375,362 379,366 379,367 381,368 385,372 389,374 394,375 395,376 401,376 402,377 439,377 440,376 452,376 453,375 459,375 460,374 463,374 464,373 471,372 477,369 482,368 494,362 496,360 499,359 501,357 505,355 516,345 517,345 527,334 527,333 533,326 534,323 539,316 539,314 544,305 544,303 545,302 545,300 546,299 546,297 548,293 548,290 549,289 549,286 550,285 550,279 551,278 551,268 552,267 552,229 554,227 779,227 780,226 786,226 787,225 791,225 792,224 795,224 796,223 799,223 800,222 805,221 817,215 821,214 823,212 826,211 828,209 832,207 835,204 839,202 855,186 855,185 861,178 864,172 866,170 872,158 872,156 874,153 874,151 876,147 876,144 877,143 877,140 878,139 878,136 879,135 879,130 880,129 880,118 881,117 881,110 880,109 880,98 879,97 878,87 876,83 876,80 875,79 874,74 872,71 872,69 866,57 864,55 861,49 855,42 855,41 839,25 838,25 831,19 825,16 823,14 813,9 811,9 808,7 806,7 805,6 803,6 799,4 796,4 795,3 792,3 791,2 787,2 786,1 781,1 780,0 753,0 752,1 747,1 746,2 742,2 741,3 734,4 733,5 725,7 722,9 720,9 712,13 705,18 702,19 699,22 698,22 695,25 694,25 678,41 678,42 672,49 669,55 667,57 661,69 660,74 657,80 657,83 656,84 656,87 655,88 655,91 654,92 654,98 653,99 653,110 652,111 652,116 653,117 653,128 654,129 654,135 655,136 655,139 656,140 657,147 660,153 661,158 663,161 663,162 661,164 554,164 552,162 552,108 551,107 551,98 550,97 550,91 549,90 549,87 548,86 548,83 547,82 545,74 543,71 543,69 536,55 534,53 530,46 527,43 527,42 519,34 519,33 518,33 510,25 509,25 502,19 484,9 482,9 479,7 477,7 476,6 474,6 470,4 467,4 466,3 463,3 462,2 459,2 458,1 452,1 451,0 424,0 423,1 418,1 417,2 413,2 412,3 405,4 404,5 396,7 393,9 391,9 383,13 381,15 373,19 370,22 369,22 366,25 365,25 349,41 349,42 341,52 340,55 338,57 332,69 331,74 328,80 328,83 327,84 326,91 325,92 325,98 324,99 324,110ZM756,64 764,64 765,63 768,63 769,64 777,64 778,65 786,67 792,70 798,75 799,75 809,86 814,96 814,99 816,103 816,110 817,111 817,116 816,117 816,124 814,128 814,131 810,139 804,146 804,147 795,155 790,157 786,160 784,160 780,162 777,162 776,163 757,163 753,161 747,160 743,157 738,155 733,150 732,150 725,142 724,139 722,137 720,133 720,131 719,130 719,128 717,124 717,117 716,116 716,111 717,110 717,103 718,102 720,94 723,88 729,81 729,80 738,72 747,67 749,67 750,66 752,66ZM436,63 439,63 440,64 448,64 449,65 457,67 463,70 469,75 470,75 480,86 485,96 486,102 487,103 487,109 488,110 487,124 485,128 485,131 481,139 475,146 475,147 466,155 463,156 461,158 457,160 455,160 451,162 448,162 447,163 439,163 438,164 436,163 428,163 424,161 418,160 414,157 409,155 404,150 403,150 396,142 395,139 393,137 391,133 391,131 390,130 390,128 388,124 388,116 387,115 387,112 388,111 388,103 389,102 391,94 394,88 400,81 400,80 409,72 412,71 414,69 418,67 420,67 421,66 423,66 427,64 435,64ZM66,2 64,4 61,5 58,8 57,8 56,10 52,14 49,20 49,23 48,24 48,29 47,30 47,33 48,34 48,39 49,40 50,45 53,49 53,50 61,58 67,61 72,62 73,63 156,63 157,65 133,90 133,91 119,105 119,106 105,120 105,121 91,135 91,136 77,150 77,151 63,165 63,166 49,180 49,181 37,193 37,194 31,200 31,201 25,208 24,211 20,216 17,223 15,225 15,227 9,239 9,241 8,242 8,244 6,248 6,251 4,255 4,259 3,260 3,264 2,265 2,271 1,272 1,282 0,283 0,296 1,297 1,307 2,308 2,313 3,314 4,323 5,324 5,327 6,328 6,330 7,331 9,339 11,342 11,344 13,347 13,349 17,357 19,359 21,364 23,366 27,373 35,382 35,383 49,397 50,397 59,405 60,405 68,411 71,412 73,414 85,420 87,420 92,423 94,423 95,424 97,424 98,425 100,425 104,427 111,428 112,429 116,429 117,430 121,430 122,431 130,431 131,432 227,432 228,431 233,430 237,427 238,427 244,422 244,421 247,418 248,415 250,413 251,407 252,406 252,395 251,394 250,388 248,384 245,381 245,380 240,375 233,371 231,371 227,369 143,369 142,368 132,368 131,367 127,367 126,366 123,366 122,365 114,363 102,357 96,352 95,352 81,338 81,337 76,331 73,324 71,322 71,320 69,317 69,315 67,311 66,303 65,302 64,285 65,284 65,276 66,275 66,271 67,270 68,264 70,261 70,259 72,256 72,254 74,252 78,244 82,240 82,239 102,218 102,217 116,203 116,202 131,187 131,186 144,173 144,172 172,143 172,142 201,112 201,111 215,97 215,96 229,82 229,81 243,67 243,66 255,54 255,53 258,50 262,43 262,40 264,36 264,27 262,23 262,20 256,10 255,10 250,5 242,1 239,1 238,0 72,0 71,1Z"/></svg></div>
+    <div class="tag"><b>المشكلة</b><span>هاكاثون البنك الوطني العماني 2026</span></div>
+  </div>
+
+  <h1 class="in">المقاول <em>رابح على الورق</em>، ومختنق في السيولة</h1>
+  <p class="lead in" style="animation-delay:.08s">ينفّذ المقاول الصغير والمتوسط اليوم، ويُدفع له بعد اعتماد المستخلصات بأشهر. وحين يطلب تمويلاً، يُقاس غالباً بمتوسط دخل سابق ويُعطى قسطاً ثابتاً، فلا يطابق التمويل توقيت دخله.</p>
+
+  <div class="body">
+    <div class="pains">
+      <div class="pain" tabindex="0" role="button" aria-pressed="false">
+        <div class="face front"><span class="n">1</span><div><h3>دخل يأتي على دفعات</h3><p>مستخلص كبير في شهر، ثم لا شيء لأشهر.</p></div></div>
+        <div class="face back"><p>يُدفع للمقاول عند اعتماد كل مرحلة من المشروع. في المثال المجاور: <b>5 دفعات فقط خلال 12 شهراً</b>، بينما الالتزامات تتكرر كل شهر.</p></div>
+      </div>
+      <div class="pain" tabindex="0" role="button" aria-pressed="false">
+        <div class="face front"><span class="n">2</span><div><h3>يدفع قبل أن يُدفع له</h3><p>رواتب العمال والموردون كل شهر، والمستحقات تتأخر.</p></div></div>
+        <div class="face back"><p>نقص السيولة يبطئ التنفيذ. وفي العقود الحكومية المحدّثة، <b>تأخر المشروع 15%</b> يكفي لمراجعة أهلية المقاول للمشاريع الحكومية القادمة.</p></div>
+      </div>
+      <div class="pain" tabindex="0" role="button" aria-pressed="false">
+        <div class="face front"><span class="n">3</span><div><h3>تقييم ينظر إلى الخلف</h3><p>كشف الحساب يحكي الماضي، ولا يرى العقود القائمة.</p></div></div>
+        <div class="face back"><p>متوسط الدخل لا يكشف <b>متى ستُحصّل دفعات العقود</b>، فيأتي التمويل أقل من الحاجة، أو بقسط يُستحق في الأشهر التي لا دخل فيها.</p></div>
+      </div>
+      <div class="hint"><i></i>اضغط على أي بطاقة لرؤية التفاصيل</div>
+      <div class="result in" style="animation-delay:.36s"><b>النتيجة:</b> تمويل لا يطابق توقيت الدخل. المقاول يتعثر، والبنك يتحمل مخاطر أعلى، والمشروع يتأخر.</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;min-height:0">
+      <div class="viz in" style="flex:1;animation-delay:.2s">
+        <div class="vh">
+          <div><h3>سنة في حساب مقاول</h3><div class="sub">مثال توضيحي لمقاول افتراضي، بآلاف الريالات</div></div>
+          <div class="toggles" role="group" aria-label="طبقات الرسم">
+            <button class="tg" type="button" data-l="inc" aria-pressed="true"><i style="background:var(--teal)"></i>دفعات العقود</button>
+            <button class="tg" type="button" data-l="cost" aria-pressed="true"><i style="background:var(--navy)"></i>رواتب وموردون</button>
+            <button class="tg" type="button" data-l="inst" aria-pressed="true"><i style="background:var(--amber)"></i>قسط ثابت</button>
+          </div>
+        </div>
+        <div class="scene" id="scene" aria-label="رسم ثلاثي الأبعاد لدخل المقاول والتزاماته الشهرية خلال سنة"><div class="world" id="world"></div><div class="tip" id="tip"></div><div class="dragnote">اسحب لتدوير الرسم</div></div>
+        <div class="legend"><span>دخل السنة <b class="num">92</b> ألف، والتزاماتها <b class="num">84</b> ألف: رابح على الورق.</span><span class="warn">لكن <b class="num" style="color:var(--red)">8</b> أشهر من 12 بلا سيولة كافية.</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat in" style="animation-delay:.4s"><div class="v num" data-to="84343">84,343</div><p>مؤسسة صغيرة ومتوسطة في قطاع الإنشاءات</p></div>
+        <div class="stat in" style="animation-delay:.46s"><div class="v num"><span class="ltr"><span data-to="83.7" data-dec="1">83.7</span>%</span></div><p>من سوق الإنشاءات إنفاق حكومي</p></div>
+        <div class="stat in" style="animation-delay:.52s"><div class="v a num"><span class="ltr"><span data-to="15">15</span>%</span></div><p>تأخير يكفي لمراجعة أهلية المقاول</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><div>المصادر: ريادة عبر جريدة عُمان (مايو 2025)؛ Mordor Intelligence (2025)؛ Oman Observer (أكتوبر 2026). الرسم مثال توضيحي.</div><div style="white-space:nowrap">موج، منصة ائتمان للمقاولين الصغار والمتوسطين</div></div>
+</div></div>
+
+<script>
+(function(){
+  const stage=document.getElementById('stage');
+  function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='scale('+s+')'}
+  addEventListener('resize',fit);fit();
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* flip cards */
+  document.querySelectorAll('.pain').forEach(p=>{
+    const t=()=>{p.classList.toggle('flip');p.setAttribute('aria-pressed',p.classList.contains('flip'))};
+    p.addEventListener('click',t);
+    p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}});
+  });
+
+  /* count up */
+  document.querySelectorAll('[data-to]').forEach(el=>{
+    const to=+el.dataset.to,dec=+(el.dataset.dec||0),f=v=>v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+    if(reduce){el.textContent=f(to);return}
+    const t0=performance.now()+500,d=1200;
+    (function step(now){const k=Math.min(1,Math.max(0,(now-t0)/d)),e=1-Math.pow(1-k,3);el.textContent=f(to*e);if(k<1)requestAnimationFrame(step)})(t0);
+  });
+
+  /* 3d chart */
+  const M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const INC=[0,18,0,0,24,0,6,0,30,0,0,14],COST=4.5,INST=2.5,NEED=COST+INST;
+  const world=document.getElementById('world'),S=8,W=36,DP=36,GAP=62,X0=-(GAP*11)/2-W/2,ZI=34,ZC=-34;
+  const C={teal:['#3EE0CC','#1ECDB9','#17A897','#128C7E'],navy:['#2A3C66','#0B1A3B','#081430','#06102A'],amber:['#F0A04B','#C9741A','#A65F14','#8A4F10']};
+  function box(x,z,h,w,d,col,y0){
+    const b=document.createElement('div');b.className='bar';b.style.left=x+'px';b.style.top='0px';
+    b.style.transform='translate3d(0,'+(-(y0||0))+'px,'+z+'px)';
+    const faces=[
+      ['front',w,h,0,-h,'translateZ('+d/2+'px)',col[1]],
+      ['back',w,h,0,-h,'rotateY(180deg) translateZ('+d/2+'px)',col[2]],
+      ['right',d,h,(w-d)/2,-h,'rotateY(90deg) translateZ('+w/2+'px)',col[2]],
+      ['left',d,h,(w-d)/2,-h,'rotateY(-90deg) translateZ('+w/2+'px)',col[3]],
+      ['top',w,d,0,-h-d/2,'rotateX(90deg)',col[0]]];
+    faces.forEach(([n,fw,fh,l,t,tr,c])=>{const f=document.createElement('div');f.className='f';f.style.cssText='width:'+fw+'px;height:'+fh+'px;left:'+l+'px;top:'+t+'px;transform:'+tr+';background:'+c;b.appendChild(f)});
+    world.appendChild(b);return b;
+  }
+  /* floor */
+  const fl=document.createElement('div');fl.className='floor';const FW=GAP*12+40,FD=150;
+  fl.style.cssText='left:'+(X0-20)+'px;top:'+(-FD/2)+'px;width:'+FW+'px;height:'+FD+'px;transform:rotateX(90deg);background:#EEF2F8;border-radius:14px;box-shadow:inset 0 0 0 1px #DCE2EB';
+  world.appendChild(fl);
+  const layers={inc:[],cost:[],inst:[]},bars=[];
+  INC.forEach((v,i)=>{
+    const x=X0+(11-i)*GAP,gap=v<NEED;
+    if(gap){const t=document.createElement('div');t.className='tile';t.style.cssText='left:'+(x-8)+'px;top:'+(-FD/2+14)+'px;width:'+(W+16)+'px;height:'+(FD-28)+'px;background:rgba(210,75,75,.14);box-shadow:inset 0 0 0 1.5px rgba(210,75,75,.45);transform:rotateX(90deg) translateZ(1px)';world.appendChild(t)}
+    if(v>0){const b=box(x,ZI,v*S,W,DP,C.teal);layers.inc.push(b);bars.push([b,i])}
+    const c=box(x,ZC,COST*S,W,DP,C.navy);layers.cost.push(c);bars.push([c,i]);
+    const a=box(x,ZC,INST*S,W,DP,C.amber,COST*S);layers.inst.push(a);bars.push([a,i]);
+    const l=document.createElement('div');l.className='lbl';l.textContent=M[i].slice(0,3)==='ديس'?'ديسمبر':M[i];
+    l.style.cssText='left:'+(x-20)+'px;top:0;width:'+(W+40)+'px;text-align:center;transform:translateZ('+(FD/2+18)+'px) rotateX(-90deg) rotateX(70deg)';world.appendChild(l);
+    if(gap){const g=document.createElement('div');g.className='gapflag';g.textContent='فجوة';g.style.cssText='left:'+(x-10)+'px;top:'+(-NEED*S-34)+'px;width:'+(W+20)+'px;text-align:center;transform:translateZ('+ZC+'px)';world.appendChild(g)}
+  });
+  /* rotation */
+  let ry=18,rx=-16,tx=ry,txx=rx,drag=null,idle=0;
+  const scene=document.getElementById('scene');
+  function apply(){world.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg)'}
+  function loop(t){
+    if(!drag&&!reduce&&!idle){tx=18+Math.sin(t/2600)*9}
+    ry+=(tx-ry)*.08;rx+=(txx-rx)*.08;apply();requestAnimationFrame(loop)}
+  apply();requestAnimationFrame(loop);
+  scene.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ry:tx,rx:txx};scene.classList.add('drag');scene.setPointerCapture(e.pointerId)});
+  scene.addEventListener('pointermove',e=>{if(!drag)return;const s=stage.getBoundingClientRect().width/1920;tx=Math.max(-35,Math.min(50,drag.ry+(e.clientX-drag.x)/s*.25));txx=Math.max(-38,Math.min(-4,drag.rx-(e.clientY-drag.y)/s*.2))});
+  const end=()=>{if(drag)idle=1;drag=null;scene.classList.remove('drag')};
+  scene.addEventListener('pointerup',end);scene.addEventListener('pointercancel',end);
+  addEventListener('keydown',e=>{idle=1;if(e.key==='ArrowLeft')tx=Math.max(-35,tx-8);if(e.key==='ArrowRight')tx=Math.min(50,tx+8);if(e.key==='ArrowUp')txx=Math.max(-38,txx-5);if(e.key==='ArrowDown')txx=Math.min(-4,txx+5);if(e.key==='r'||e.key==='R'){tx=18;txx=-16;idle=0}});
+  /* tooltips */
+  const tip=document.getElementById('tip');
+  bars.forEach(([b,i])=>{
+    b.addEventListener('pointerenter',e=>{const v=INC[i];tip.innerHTML='<b>'+M[i]+'</b><br>دفعات العقود: '+v+' ألف ر.ع<br>الالتزامات: '+NEED+' ألف ر.ع'+(v<NEED?'<br><span style="color:#FF9B9B">فجوة: '+(NEED-v).toFixed(1)+' ألف ر.ع</span>':'');tip.style.opacity=1});
+    b.addEventListener('pointermove',e=>{const r=scene.getBoundingClientRect(),s=stage.getBoundingClientRect().width/1920;tip.style.left=((e.clientX-r.left)/s+14)+'px';tip.style.top=((e.clientY-r.top)/s-70)+'px'});
+    b.addEventListener('pointerleave',()=>{tip.style.opacity=0});
+  });
+  /* toggles */
+  document.querySelectorAll('.tg').forEach(t=>t.addEventListener('click',()=>{const on=t.getAttribute('aria-pressed')!=='true';t.setAttribute('aria-pressed',on);layers[t.dataset.l].forEach(b=>b.classList.toggle('off',!on))}));
+  /* parallax tilt on stat cards */
+  document.querySelectorAll('.stat').forEach(c=>{
+    c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;c.style.transform='perspective(600px) rotateY('+(px*10)+'deg) rotateX('+(-py*10)+'deg) translateZ(6px)'});
+    c.addEventListener('pointerleave',()=>{c.style.transform=''});
+  });
+})();
+</script>
+</body>
+</html>
