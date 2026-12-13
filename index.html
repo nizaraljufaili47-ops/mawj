@@ -341,8 +341,8 @@ fieldset.dec{border:0;padding:0;margin:0;display:flex;gap:var(--space-lg);flex-w
   <section class="brand">
     <div class="mark"><span class="logo" role="img" aria-label="موج"><svg class="lm" viewBox="0 0 734 386" aria-hidden="true"><use href="#mawjMark"/></svg><svg class="lw" viewBox="0 0 882 433" aria-hidden="true"><use href="#mawjWord"/></svg></span></div>
     <div>
-      <h1>القرض المناسب لكل عميل دخله موسمي</h1>
-      <p class="lead">منصة لموظفي الائتمان تحلل حساب العميل لثلاث سنوات، وتتوقع دخله للسنوات الثلاث القادمة بالذكاء الاصطناعي، ثم تحدد القرض المناسب له بأقساط تتبع دخله.</p>
+      <h1>تمويل يتبع توقيت دخل المقاول</h1>
+      <p class="lead">منصة لموظفي الائتمان تخدم المقاولين وأصحاب الأعمال الحرة: تحلل حساب العميل لثلاث سنوات، وتتوقع دخله للسنوات الثلاث القادمة بالذكاء الاصطناعي، ثم تحدد القرض المناسب له بأقساط تتبع دخله.</p>
     </div>
     <svg class="bigmark" viewBox="0 0 734 386" aria-hidden="true"><use href="#mawjMark"/></svg>
     <p class="small muted">نسخة عرض مقدمة لهاكاثون البنك الوطني العماني 2026. جميع البيانات والأسماء تجريبية.</p>
@@ -373,7 +373,7 @@ fieldset.dec{border:0;padding:0;margin:0;display:flex;gap:var(--space-lg);flex-w
     <main class="content" id="main">
 
       <section data-v="list" hidden>
-        <div class="ph"><div><h2>عملاء العمل الحر</h2><p>محفظة عملاء العمل الحر. افتح ملف العميل للاطلاع على دخله وتوقعاته والقرض المناسب له.</p></div></div>
+        <div class="ph"><div><h2>المقاولون وأصحاب الأعمال الحرة</h2><p>محفظة العملاء ذوي الدخل غير المنتظم، وأولهم المقاولون الصغار والمتوسطون. افتح ملف العميل للاطلاع على دخله وتوقعاته والقرض المناسب له.</p></div></div>
         <div class="kpis">
           <div class="kpi"><span class="small muted">عدد العملاء</span><span class="v num" id="bN"></span></div>
           <div class="kpi hl"><span class="small">مؤهلون لعرض قرض</span><span class="v num" id="bEl"></span></div>
@@ -407,7 +407,7 @@ fieldset.dec{border:0;padding:0;margin:0;display:flex;gap:var(--space-lg);flex-w
           <div class="glass" style="margin-top:var(--space-lg)"><div class="ch"><b>4. بيانات العميل</b><span class="small muted">الحقول الاختيارية تحسّن التقييم</span></div>
             <div class="impgrid">
               <label class="f">اسم العميل أو رمز له<input type="text" id="impName" autocomplete="off"></label>
-              <label class="f">النشاط<input type="text" id="impAct" placeholder="مثلاً: متجر إلكتروني" autocomplete="off"></label>
+              <label class="f">النشاط<input type="text" id="impAct" placeholder="مثلاً: مقاول بناء" autocomplete="off"></label>
               <label class="f">التزامات شهرية حالية (ر.ع)<input type="number" id="impObl" min="0" step="10" inputmode="numeric"></label>
               <label class="f">درجة ملاءة (300 إلى 900، اختياري)<input type="text" id="impMalaa" inputmode="numeric"></label>
               <label class="f">شيكات مرتجعة (اختياري)<input type="number" id="impBounce" min="0" step="1" inputmode="numeric"></label>
@@ -517,7 +517,7 @@ fieldset.dec{border:0;padding:0;margin:0;display:flex;gap:var(--space-lg);flex-w
             <div id="ctPlan" style="margin-top:var(--space-md)"></div>
           </div>
           <div class="acct">
-            <div class="acard"><span class="small">الحساب الجاري: عمل حر</span><span class="small" id="aNo"></span><span class="small muted">الرصيد الحالي</span><span class="v num" id="aBal"></span><div class="rows"><div class="row"><span>مدخولات آخر 12 شهراً</span><b class="num" id="aIn12"></b></div><div class="row"><span>التزامات شهرية حالية</span><b class="num" id="aObl"></b></div></div></div>
+            <div class="acard"><span class="small">الحساب الجاري: مؤسسة مقاولات</span><span class="small" id="aNo"></span><span class="small muted">الرصيد الحالي</span><span class="v num" id="aBal"></span><div class="rows"><div class="row"><span>مدخولات آخر 12 شهراً</span><b class="num" id="aIn12"></b></div><div class="row"><span>التزامات شهرية حالية</span><b class="num" id="aObl"></b></div></div></div>
             <div class="offer" id="offer"></div>
           </div>
           <div class="grid2e" id="upBox" hidden style="margin:var(--space-lg) 0">
@@ -611,7 +611,7 @@ fieldset.dec{border:0;padding:0;margin:0;display:flex;gap:var(--space-lg);flex-w
           <div>
             <label class="f">الراتب الشهري: <b class="num" id="kzSV"></b><input type="range" id="kzSal" min="0" step="10"></label>
             <div class="controls" style="margin-top:var(--space-sm)">
-              <label class="f">الرصيد الافتتاحي في خزّان (ر.ع)<input type="number" id="kzOpen" min="0" step="50" value="0" inputmode="numeric"></label>
+              <label class="f">الرصيد الافتتاحي من الحساب الحالي (ر.ع)<input type="number" id="kzOpen" min="0" step="50" value="0" inputmode="numeric"></label>
               <label class="f chk" style="align-self:end"><input type="checkbox" id="kzLoan" checked> مع قسط القرض المقترح</label>
             </div>
             <div class="rows" id="kzRows" style="margin-top:var(--space-sm)"></div>
@@ -687,14 +687,14 @@ const kfmt=v=>v>=10000?(v/1000).toFixed(v>=100000?0:1)+' ألف ر.ع':fmt(v);
 let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 function gen(base,g,noise,s,stress){seed=s;const out=[];for(let y=0;y<3;y++)for(let m=0;m<12;m++){let v=base[m]*Math.pow(g,y)*(1+(rnd()*2-1)*noise);if(stress&&y===2&&m>=8)v*=0.45;out.push(Math.round(v/10)*10)}return out}
 const C=[
- {id:'demo',n:'سالم البلوشي',r:'مرشد سياحي، صلالة',d:gen([250,200,180,220,300,450,1600,1800,1500,400,300,280],1.06,.08,11),s:0},
- {id:'c2',n:'مريم الحارثية',r:'متجر إلكتروني',d:gen([700,520,600,1300,900,450,400,500,800,650,1200,1400],1.08,.08,23),s:0},
- {id:'c3',n:'خالد المعمري',r:'صياد، صور',d:gen([900,850,700,500,300,250,300,450,650,800,950,1000],1.03,.07,37),s:0},
- {id:'c5',n:'عائشة الكندية',r:'تصميم حر',d:gen([600,650,700,620,580,500,420,450,700,760,820,900],1.07,.1,53),s:0},
- {id:'c4',n:'يوسف الشكيلي',r:'توصيل',d:gen([520,500,560,600,580,540,500,520,560,600,620,650],1.0,.06,41,true),s:0},
- {id:'c6',n:'سعيد الهنائي',r:'تصوير مناسبات',d:gen([500,450,700,900,600,300,250,300,500,800,1100,1200],1.05,.1,61),s:0},
- {id:'c7',n:'فاطمة البوسعيدية',r:'حلويات منزلية',d:gen([300,280,900,1100,500,400,300,280,320,350,380,600],1.06,.09,67),s:0},
- {id:'c8',n:'ناصر الرواحي',r:'مزارع نخيل، نزوى',d:gen([200,180,200,250,300,500,1200,1400,900,300,220,200],1.04,.08,71),s:0}
+ {id:'demo',n:'سالم البلوشي',r:'مقاول بناء، صلالة',d:gen([900,3800,700,600,4500,1100,500,600,3900,800,4200,1300],1.06,.1,11),s:0},
+ {id:'c2',n:'مريم الحارثية',r:'تشطيبات وديكور داخلي',d:gen([1500,1200,2600,1800,1400,2900,1100,1300,2400,1700,1600,3100],1.08,.08,23),s:0},
+ {id:'c3',n:'خالد المعمري',r:'مقاول طرق ورصف، صور',d:gen([600,5200,800,700,4800,600,500,4200,900,700,5600,800],1.03,.07,37),s:0},
+ {id:'c5',n:'عائشة الكندية',r:'تصميم وإشراف هندسي',d:gen([1400,1500,1700,1300,1600,1200,1000,1100,1500,1700,1800,2000],1.07,.1,53),s:0},
+ {id:'c4',n:'يوسف الشكيلي',r:'صيانة مبانٍ',d:gen([1100,1000,1200,1300,1250,1150,1050,1100,1200,1300,1350,1400],1.0,.06,41,true),s:0},
+ {id:'c6',n:'سعيد الهنائي',r:'كهرباء وتمديدات',d:gen([900,800,1400,1900,1200,700,600,700,1100,1700,2300,2500],1.05,.1,61),s:0},
+ {id:'c7',n:'فاطمة البوسعيدية',r:'أعمال ألمنيوم وزجاج',d:gen([700,650,1900,2300,1100,900,700,650,750,800,900,1300],1.06,.09,67),s:0},
+ {id:'c8',n:'ناصر الرواحي',r:'مقاول مبانٍ سكنية، نزوى',d:gen([600,500,3400,700,3900,600,800,4100,700,3600,500,900],1.04,.08,71),s:0}
 ];
 
 
@@ -783,41 +783,50 @@ function chartLoan(){
 
 
 /* data */
-const ACT_TX={'مرشد سياحي، صلالة':['دفعة جولة سياحية','تحويل من شركة سياحة','دفعة مجموعة زوار'],'متجر إلكتروني':['مبيعات المتجر الإلكتروني','تحويل بوابة الدفع','طلب جملة'],'صياد، صور':['بيع أسماك في السوق','تحويل من تاجر سمك','دفعة توريد'],'تصميم حر':['دفعة مشروع تصميم','تحويل من عميل','دفعة هوية بصرية'],'توصيل':['أرباح تطبيق التوصيل','تحويل أسبوعي','دفعة طلبات'],'تصوير مناسبات':['دفعة تصوير عرس','عربون حجز','تحويل من عميل'],'حلويات منزلية':['طلب حلويات','تحويل من عميل','طلب مناسبة'],'مزارع نخيل، نزوى':['بيع تمور','تحويل من تاجر','دفعة محصول']};
+const ACT_TX={'مقاول بناء، صلالة':['دفعة مستخلص من وزارة الإسكان','دفعة مقدمة عقد بناء','تحويل من عميل خاص'],'تشطيبات وديكور داخلي':['دفعة أعمال تشطيب','تحويل من شركة تطوير عقاري','عربون عقد ديكور'],'مقاول طرق ورصف، صور':['دفعة مستخلص من وزارة النقل','دفعة مستخلص بلدية صور','دفعة مقاول رئيسي'],'تصميم وإشراف هندسي':['أتعاب تصميم هندسي','دفعة إشراف على مشروع','تحويل من مكتب استشاري'],'صيانة مبانٍ':['دفعة عقد صيانة سنوي','تحويل من شركة إدارة عقارات','دفعة أعمال صيانة'],'كهرباء وتمديدات':['دفعة تمديدات كهربائية','تحويل من مقاول رئيسي','دفعة مستخلص شركة كهرباء'],'أعمال ألمنيوم وزجاج':['دفعة تركيب ألمنيوم','عربون طلب زجاج','تحويل من مقاول بناء'],'مقاول مبانٍ سكنية، نزوى':['دفعة مستخلص فيلا سكنية','دفعة برنامج الإسكان الاجتماعي','تحويل من عميل خاص']};
 const ACN={demo:'4821',c2:'7310',c3:'2294',c5:'6058',c4:'3917',c6:'5562',c7:'8143',c8:'1709'};
-const OBL={demo:0,c2:60,c3:40,c5:0,c4:120,c6:80,c7:0,c8:30};
+const OBL={demo:150,c2:90,c3:200,c5:0,c4:260,c6:120,c7:0,c8:140};
 C.forEach(c=>{c.obl=OBL[c.id]||0;
   seed=c.d[0]+7;c.tx=c.d.map((tot,i)=>{const k=2+Math.floor(rnd()*3),w=Array.from({length:k},()=>0.4+rnd()),ws=sum(w),names=ACT_TX[c.r]||['تحويل'];const y=c.y0+Math.floor((c.s+i)/12),m=(c.s+i)%12;
     return w.map((x,j)=>({y,m,day:Math.min(28,1+Math.floor((j+rnd())*28/k)),desc:names[Math.floor(rnd()*names.length)],amt:Math.round(tot*x/ws*1000)/1000})).sort((a,b)=>a.day-b.day)});
   c.bal=Math.round(sum(c.d.slice(-3))*0.22)});
 /* سجل العرض: أرقام تجريبية. في المنتج الفعلي يكون التحقق عبر الربط مع منصة عُمان للأعمال */
 const CR_DEMO={
- '1184720':{cid:'demo',tn:'سالم البلوشي للإرشاد السياحي',form:'مؤسسة فردية',gov:'ظفار',reg:'2017-03-12',exp:'2027-03-11',st:'valid',acts:[
-   {n:'الإرشاد السياحي',code:'791102',on:'2017-04-02',st:'on',ol:'ترخيص وزارة التراث والسياحة',olx:'2027-04-01'},
-   {n:'تأجير معدات التخييم',code:'772101',on:'2025-02-10',st:'on',ol:'ترخيص بلدية ظفار',olx:'2027-02-09'}]},
- '1203391':{cid:'c2',tn:'متجر مريم للتجارة الإلكترونية',form:'شركة الشخص الواحد',gov:'مسقط',reg:'2021-06-02',exp:'2027-06-01',st:'valid',acts:[
-   {n:'البيع بالتجزئة عبر الإنترنت',code:'479101',on:'2021-06-20',st:'on',ol:'ترخيص التجارة الإلكترونية',olx:'2027-06-19'},
+ '1184720':{cid:'demo',tn:'البلوشي للمقاولات',form:'مؤسسة فردية',gov:'ظفار',reg:'2017-03-12',exp:'2027-03-11',st:'valid',acts:[
+   {n:'إنشاء المباني',code:'410001',on:'2017-04-02',st:'on',ol:'تصنيف المقاولين، بلدية ظفار',olx:'2027-04-01'},
+   {n:'تأجير معدات البناء',code:'773001',on:'2025-02-10',st:'on',ol:'ترخيص بلدية ظفار',olx:'2027-02-09'}]},
+ '1203391':{cid:'c2',tn:'الحارثية للتشطيبات والديكور',form:'شركة الشخص الواحد',gov:'مسقط',reg:'2021-06-02',exp:'2027-06-01',st:'valid',acts:[
+   {n:'أعمال التشطيب والديكور الداخلي',code:'433001',on:'2021-06-20',st:'on',ol:'ترخيص بلدية مسقط',olx:'2027-06-19'},
    {n:'الاستيراد والتصدير',code:'461001',on:'',st:'off',ol:'',olx:''}]},
- '1056812':{cid:'c3',tn:'خالد المعمري لصيد الأسماك',form:'مؤسسة فردية',gov:'جنوب الشرقية',reg:'2004-01-20',exp:'2027-01-19',st:'valid',acts:[
-   {n:'صيد الأسماك البحري',code:'031101',on:'2004-02-15',st:'on',ol:'ترخيص صيد من وزارة الثروة الزراعية والسمكية',olx:'2027-02-14'}]},
- '1231457':{cid:'c5',tn:'استوديو عائشة للتصميم',form:'ترخيص عمل حر',gov:'مسقط',reg:'2019-09-15',exp:'2027-09-14',st:'valid',acts:[
-   {n:'التصميم الجرافيكي',code:'741001',on:'2019-09-15',st:'on',ol:'ترخيص العمل الحر',olx:'2027-09-14'}]},
- '1290034':{cid:'c4',tn:'يوسف الشكيلي لخدمات التوصيل',form:'ترخيص عمل حر',gov:'شمال الباطنة',reg:'2023-02-05',exp:'2027-02-04',st:'valid',acts:[
-   {n:'خدمات التوصيل',code:'532001',on:'2023-02-05',st:'on',ol:'ترخيص العمل الحر',olx:'2027-02-04'}]},
- '1172269':{cid:'c6',tn:'سعيد الهنائي للتصوير',form:'مؤسسة فردية',gov:'الداخلية',reg:'2018-05-27',exp:'2026-08-14',st:'expired',acts:[
-   {n:'التصوير الفوتوغرافي للمناسبات',code:'742001',on:'2018-06-10',st:'on',ol:'ترخيص بلدية نزوى',olx:'2026-06-09'}]},
- '1248805':{cid:'c7',tn:'حلويات فاطمة المنزلية',form:'ترخيص عمل حر',gov:'مسقط',reg:'2020-11-08',exp:'2027-11-07',st:'valid',acts:[
-   {n:'إعداد الحلويات في المنزل',code:'107101',on:'2024-03-18',st:'on',ol:'ترخيص الأعمال المنزلية من بلدية مسقط',olx:'2027-03-17'}]},
- '1009716':{cid:'c8',tn:'مزارع ناصر الرواحي',form:'مؤسسة فردية',gov:'الداخلية',reg:'2001-04-03',exp:'2027-04-02',st:'valid',acts:[
-   {n:'زراعة النخيل',code:'012201',on:'2001-04-20',st:'on',ol:'ترخيص زراعي',olx:'2027-04-19'},
-   {n:'بيع التمور بالجملة',code:'462001',on:'2012-09-01',st:'on',ol:'ترخيص بلدية نزوى',olx:'2027-08-31'}]},
- '1000001':{any:true,tn:'سجل تجريبي ساري',form:'مؤسسة فردية',gov:'مسقط',reg:'2020-01-01',exp:'2027-12-31',st:'valid',acts:[{n:'أعمال حرة متنوعة',code:'000000',on:'2020-01-15',st:'on',ol:'ترخيص بلدية مسقط',olx:'2027-12-31'}]},
- '1000002':{any:true,tn:'سجل تجريبي منتهي',form:'مؤسسة فردية',gov:'مسقط',reg:'2019-01-01',exp:'2026-05-31',st:'expired',acts:[{n:'أعمال حرة متنوعة',code:'000000',on:'2019-01-15',st:'on',ol:'ترخيص بلدية مسقط',olx:'2026-05-31'}]},
- '1000003':{any:true,tn:'سجل تجريبي مشطوب',form:'مؤسسة فردية',gov:'مسقط',reg:'2018-01-01',exp:'2025-12-31',st:'struck',acts:[{n:'أعمال حرة متنوعة',code:'000000',on:'2018-01-15',st:'off',ol:'',olx:''}]},
- '1000004':{any:true,tn:'سجل تجريبي حديث',form:'مؤسسة فردية',gov:'مسقط',reg:'2025-01-12',exp:'2027-01-11',st:'valid',acts:[{n:'أعمال حرة متنوعة',code:'000000',on:'2025-02-01',st:'on',ol:'ترخيص بلدية مسقط',olx:'2027-01-31'}]}};
+ '1056812':{cid:'c3',tn:'المعمري لمقاولات الطرق',form:'مؤسسة فردية',gov:'جنوب الشرقية',reg:'2004-01-20',exp:'2027-01-19',st:'valid',acts:[
+   {n:'إنشاء الطرق ورصفها',code:'421101',on:'2004-02-15',st:'on',ol:'تصنيف المقاولين، وزارة النقل والاتصالات',olx:'2027-02-14'}]},
+ '1231457':{cid:'c5',tn:'مكتب الكندية للتصميم الهندسي',form:'مؤسسة فردية',gov:'مسقط',reg:'2019-09-15',exp:'2027-09-14',st:'valid',acts:[
+   {n:'الاستشارات والتصميم الهندسي',code:'711001',on:'2019-09-15',st:'on',ol:'ترخيص جمعية المهندسين العُمانية',olx:'2027-09-14'}]},
+ '1290034':{cid:'c4',tn:'الشكيلي لصيانة المباني',form:'مؤسسة فردية',gov:'شمال الباطنة',reg:'2023-02-05',exp:'2027-02-04',st:'valid',acts:[
+   {n:'صيانة المباني',code:'439001',on:'2023-02-05',st:'on',ol:'ترخيص بلدية شمال الباطنة',olx:'2027-02-04'}]},
+ '1172269':{cid:'c6',tn:'الهنائي للتمديدات الكهربائية',form:'مؤسسة فردية',gov:'الداخلية',reg:'2018-05-27',exp:'2026-08-14',st:'expired',acts:[
+   {n:'أعمال التمديدات الكهربائية',code:'432101',on:'2018-06-10',st:'on',ol:'ترخيص هيئة تنظيم الخدمات العامة',olx:'2026-06-09'}]},
+ '1248805':{cid:'c7',tn:'البوسعيدية لأعمال الألمنيوم',form:'مؤسسة فردية',gov:'مسقط',reg:'2020-11-08',exp:'2027-11-07',st:'valid',acts:[
+   {n:'تركيب الألمنيوم والزجاج',code:'433002',on:'2024-03-18',st:'on',ol:'ترخيص بلدية مسقط',olx:'2027-03-17'}]},
+ '1009716':{cid:'c8',tn:'الرواحي للمقاولات',form:'مؤسسة فردية',gov:'الداخلية',reg:'2001-04-03',exp:'2027-04-02',st:'valid',acts:[
+   {n:'إنشاء المباني السكنية',code:'410002',on:'2001-04-20',st:'on',ol:'تصنيف المقاولين، بلدية نزوى',olx:'2027-04-19'},
+   {n:'بيع مواد البناء',code:'466301',on:'2012-09-01',st:'on',ol:'ترخيص بلدية نزوى',olx:'2027-08-31'}]},
+ '1000001':{any:true,tn:'سجل تجريبي ساري',form:'مؤسسة فردية',gov:'مسقط',reg:'2020-01-01',exp:'2027-12-31',st:'valid',acts:[{n:'مقاولات عامة',code:'410000',on:'2020-01-15',st:'on',ol:'ترخيص بلدية مسقط',olx:'2027-12-31'}]},
+ '1000002':{any:true,tn:'سجل تجريبي منتهي',form:'مؤسسة فردية',gov:'مسقط',reg:'2019-01-01',exp:'2026-05-31',st:'expired',acts:[{n:'مقاولات عامة',code:'410000',on:'2019-01-15',st:'on',ol:'ترخيص بلدية مسقط',olx:'2026-05-31'}]},
+ '1000003':{any:true,tn:'سجل تجريبي مشطوب',form:'مؤسسة فردية',gov:'مسقط',reg:'2018-01-01',exp:'2025-12-31',st:'struck',acts:[{n:'مقاولات عامة',code:'410000',on:'2018-01-15',st:'off',ol:'',olx:''}]},
+ '1000004':{any:true,tn:'سجل تجريبي حديث',form:'مؤسسة فردية',gov:'مسقط',reg:'2025-01-12',exp:'2027-01-11',st:'valid',acts:[{n:'مقاولات عامة',code:'410000',on:'2025-02-01',st:'on',ol:'ترخيص بلدية مسقط',olx:'2027-01-31'}]}};
 let CRV={};try{CRV=JSON.parse(localStorage.getItem('mawj_crv')||'{}')||{}}catch(e){CRV={}}
 let CTR={};try{CTR=JSON.parse(localStorage.getItem('mawj_ctr')||'{}')||{}}catch(e){CTR={}}
 const PAYER={gov:'حكومية',semi:'شبه حكومية',priv:'خاصة'};
+const CT_DEMO={demo:[['مدرسة حكومية، وزارة التربية','gov',.55,10,75],['مبنى سكني، عميل خاص','priv',.3,8,20],['ملحق مستشفى، وزارة الصحة','gov',.4,14,90]],
+ c2:[['تشطيب برج سكني، شركة تطوير','priv',.5,9,45],['ديكور مكاتب، جهة شبه حكومية','semi',.3,6,60]],
+ c3:[['رصف طرق داخلية، وزارة النقل','gov',.7,12,120],['طرق مخطط سكني، بلدية صور','semi',.4,10,90]],
+ c5:[['تصميم مجمع تجاري','priv',.25,6,30],['إشراف على مدرسة، وزارة التربية','gov',.3,12,60]],
+ c4:[['صيانة مبانٍ، شركة إدارة عقارات','priv',.35,12,45]],
+ c6:[['تمديدات مخطط سكني، مقاول رئيسي','priv',.4,8,60],['إنارة شوارع، بلدية','semi',.3,6,90]],
+ c7:[['واجهات ألمنيوم، مقاول بناء','priv',.35,6,40]],
+ c8:[['فلل برنامج الإسكان الاجتماعي','gov',.8,14,100],['فيلا خاصة','priv',.25,7,25]]};
+C.forEach(c=>{if(!CTR[c.id]&&CT_DEMO[c.id]){const y=sum(c.d.slice(-12));CTR[c.id]=CT_DEMO[c.id].map(([n,p,f,m,dl])=>({n,p,v:Math.round(y*f/500)*500,m,dl}))}});
 function ctCalc(list,c){
   const L=(list||[]).filter(x=>x.v>0&&x.m>0);if(!L.length)return null;
   const tot=sum(L.map(x=>x.v)),in12=sum(c.d.slice(-12)),cover=in12>0?tot/in12:0;
@@ -844,8 +853,8 @@ const crBad=v=>!!v&&v.st!=='notfound'&&(v.st!=='valid'||!v.match);
 function crTxt(v){if(!v)return 'لم يُتحقق بعد';if(v.st==='notfound')return 'غير موجود في سجل العرض';if(v.st==='expired')return 'منتهي منذ '+fd(v.exp);if(v.st==='struck')return 'مشطوب';return v.match?'ساري حتى '+fd(v.exp)+'، ومطابق لاسم العميل':'ساري، لكن المالك ليس هذا العميل'}
 const PROF={demo:[38,9,'0471'],c2:[29,5,'1188'],c3:[46,22,'0093'],c5:[33,7,'0642'],c4:[27,3,'1520'],c6:[35,8,'0817'],c7:[41,6,'0955'],c8:[52,25,'0216']};
 const MAL={demo:[712,2.1,0,1,1],c2:[768,1.2,0,2,0],c3:[655,3.8,0,1,2],c5:[735,1.6,0,0,1],c4:[548,9.5,2,3,4],c6:[690,2.7,0,2,1],c7:[745,1.4,0,1,0],c8:[670,3.1,1,2,1]};
-const SRC={demo:[14,22],c2:[140,4],c3:[6,38],c5:[11,27],c4:[1,100],c6:[23,15],c7:[60,9],c8:[4,45]};
-const EXP={demo:.30,c2:.38,c3:.33,c5:.28,c4:.42,c6:.32,c7:.35,c8:.30};
+const SRC={demo:[9,34],c2:[26,18],c3:[5,46],c5:[14,24],c4:[3,62],c6:[18,22],c7:[21,20],c8:[7,40]};
+const EXP={demo:.36,c2:.40,c3:.38,c5:.28,c4:.45,c6:.36,c7:.38,c8:.36};
 C.forEach(c=>{const p=PROF[c.id],m=MAL[c.id],sr=SRC[c.id];c.cr=Object.keys(CR_DEMO).find(k=>CR_DEMO[k].cid===c.id)||'';c.age=p[0];c.yrs=p[1];c.lic='عح-'+(2026-Math.min(p[1],8))+'-'+p[2];c.malaa={score:m[0],pd:m[1],bounced:m[2],fac:m[3],inq:m[4]};c.src={n:sr[0],top:sr[1]};
   const avg=sum(c.d)/c.d.length;seed=c.d[1]+13;c.out=c.d.map(v=>Math.round((avg*EXP[c.id]+v*0.22)*(0.9+rnd()*0.2)/10)*10)});
 let reqs=[];try{reqs=JSON.parse(localStorage.getItem('mawj_reqs2')||'[]')||[]}catch(e){reqs=[]}
@@ -1332,7 +1341,7 @@ window.addEventListener('popstate',()=>{if(me&&NAV.length)goBack()});
 document.addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowRight'&&me&&NAV.length){e.preventDefault();goBack()}});
 
 /* خزّان */
-let kzSal=null,kzCid=null;
+let kzSal=null,kzCid=null,kzMode=null;
 function khzSim(avail,S,open){let b=open,out=[],min=open,max=open,cov=0,short=0,cum=0,need=0;
   avail.forEach(a=>{const d=a-S;let paid=S;b+=d;if(d<0&&b>=0)cov++;if(b<0){paid=S+b;short++;b=0}out.push({a,d,b,paid});max=Math.max(max,b);cum+=d;need=Math.max(need,-cum)});
   return {rows:out,max,cov,short,need:Math.max(0,need-open)}}
@@ -1343,7 +1352,10 @@ function renderKhz(){
   const fc=b.fc.slice(0,H),avail=fc.map((v,i)=>Math.max(0,v-(inst[i]||0)-obl));
   const avgA=sum(avail)/H;let pref=0,safe=Infinity;avail.forEach((a,i)=>{pref+=a;safe=Math.min(safe,pref/(i+1))});
   const safeS=Math.max(0,Math.floor(safe/10)*10),avgS=Math.floor(avgA/10)*10;
-  const sl=$('kzSal');sl.max=Math.max(10,Math.ceil(Math.max(...avail)/10)*10);if(kzSal==null)kzSal=safeS;sl.value=kzSal;
+  const sl=$('kzSal');sl.max=Math.max(10,Math.ceil(Math.max(...avail)/10)*10);
+  if(kzSal==null){const capB=(cust.bal||0)*0.5;let S=avgS;while(S>safeS&&khzSim(avail,S,0).need>capB)S-=10;kzSal=Math.max(safeS,S);$('kzOpen').value=Math.ceil(khzSim(avail,kzSal,0).need/50)*50}
+  else if(kzMode==='safe'){kzSal=safeS;$('kzOpen').value=0}else if(kzMode==='avg'){kzSal=avgS;$('kzOpen').value=Math.ceil(khzSim(avail,avgS,0).need/50)*50}
+  kzMode=null;sl.value=kzSal;
   const open=Math.max(0,+$('kzOpen').value||0),r=khzSim(avail,kzSal,open);
   const avgNeed=khzSim(avail,avgS,0).need;
   $('kzSV').textContent=fmt(kzSal);$('kzS').textContent=fmt(kzSal);$('kzMax').textContent=fmt(r.max);$('kzCov').textContent=r.cov+' من '+H;$('kzNeed').textContent=r.need?fmt(r.need):'لا يلزم';
@@ -1369,8 +1381,8 @@ function renderKhz(){
 $('kzSal').addEventListener('input',e=>{kzSal=+e.target.value;renderKhz()});
 $('kzOpen').addEventListener('input',()=>renderKhz());
 $('kzLoan').addEventListener('change',()=>{kzSal=null;renderKhz()});
-$('kzSafe').addEventListener('click',()=>{kzSal=null;renderKhz()});
-$('kzAvg').addEventListener('click',()=>{const term=+$('term').value,obl=Math.max(0,+$('obl').value||0),o=offerFor(cust,term,obl,amtSel),H=Math.min(36,term),inst=$('kzLoan').checked&&!o.blocked?o.inst:o.base.fc.map(()=>0),av=o.base.fc.slice(0,H).map((v,i)=>Math.max(0,v-(inst[i]||0)-obl));kzSal=Math.floor(sum(av)/H/10)*10;renderKhz()});
+$('kzSafe').addEventListener('click',()=>{kzSal=0;kzMode='safe';renderKhz()});
+$('kzAvg').addEventListener('click',()=>{kzSal=0;kzMode='avg';renderKhz()});
 
 /* بيانات المقاول */
 let ctDraft=null,ctCid=null;
@@ -1704,7 +1716,7 @@ const ro=new ResizeObserver(()=>{if(!me||!cust||!A)return;if(view==='sum')chartS
 
 /* AI */
 let sample=null,busy=false,hist=[],chatFor=null;
-const SYS='أنت «موج»، مساعد ذكي لموظف الائتمان في منصة تجريبية لهاكاثون بنك الوطني العماني (بيانات تجريبية). موج يقرأ حساب العميل صاحب العمل الحر لثلاث سنوات، ويتوقع دخله لثلاث سنوات، ويحدد قرض شخصي أقساطه تحت 60% من الدخل المتوقع لكل شهر. مهمتك تساعد الموظف يشرح للعميل القرض المناسب له بصدق ووضوح. القواعد: استخدم الأرقام الموجودة في البيانات فقط ولا تخترع أي رقم. لا تقترح مبلغ أعلى من أقصى_قرض_مناسب. اذكر إن القسط يتغير مع الدخل، وإن العرض غير ملزم ومن حق العميل رفضه. لا تستخدم ضغط أو استعجال أو وعود. إذا كانت إشارة_ضغط true فانصح الموظف بعدم عرض قرض واقترح ترتيب الالتزامات. لا تعطي موافقة نهائية؛ القرار للبنك. اكتب بالعربية الفصحى بأسلوب مختصر وعملي. نقاط الحوار تكون جمل قصيرة يقولها الموظف للعميل بلهجة عمانية مهذبة.';
+const SYS='أنت «موج»، مساعد ذكي لموظف الائتمان في منصة تجريبية لهاكاثون بنك الوطني العماني (بيانات تجريبية). موج يقرأ حساب العميل (مقاول أو صاحب عمل حر) لثلاث سنوات، ويتوقع دخله لثلاث سنوات، ويحدد قرض شخصي أقساطه تحت 60% من الدخل المتوقع لكل شهر. مهمتك تساعد الموظف يشرح للعميل القرض المناسب له بصدق ووضوح. القواعد: استخدم الأرقام الموجودة في البيانات فقط ولا تخترع أي رقم. لا تقترح مبلغ أعلى من أقصى_قرض_مناسب. اذكر إن القسط يتغير مع الدخل، وإن العرض غير ملزم ومن حق العميل رفضه. لا تستخدم ضغط أو استعجال أو وعود. إذا كانت إشارة_ضغط true فانصح الموظف بعدم عرض قرض واقترح ترتيب الالتزامات. لا تعطي موافقة نهائية؛ القرار للبنك. اكتب بالعربية الفصحى بأسلوب مختصر وعملي. نقاط الحوار تكون جمل قصيرة يقولها الموظف للعميل بلهجة عمانية مهذبة.';
 function ctxClient(c){const a=analyse(c,+$('term').value||36,c.obl||0);return {العميل:c.uploaded?'العميل':c.n,النشاط:c.r,عدد_أشهر_الكشف:c.d.length,مدخولات_آخر_12_شهر:Math.round(sum(c.d.slice(-12))),الرصيد:c.bal,الالتزامات_الشهرية:c.obl,متوسط_الدخل_المتوقع:Math.round(a.avg),الدخل_المتوقع_لكل_سنة:[0,1,2].map(i=>Math.round(sum(a.fc.slice(i*12,i*12+12)))),توقع_أول_12_شهر:a.fc.slice(0,12).map(Math.round),أول_شهر:MF[a.start]+' '+a.startYear,دقة_النموذج:a.acc==null?'غير متاحة':Math.round(a.acc),هامش_الأمان:Math.round(a.hair*100),مدة_القرض:a.term,أقصى_قرض_مناسب:Math.round(a.flexP*credit(c).factor),أقصى_قرض_لو_القسط_ثابت:Math.round(a.fixP),أقل_قسط:Math.round(a.minI),أعلى_قسط:Math.round(a.maxI),المبلغ_المعروض_حالياً:amtSel,المبلغ_الآمن_لنزول_الدخل_20:(()=>{const o=offerFor(c,+$('term').value||36,c.obl||0,null);return o.blocked?0:safeAmount(o)})(),تقييم_المخاطر:(()=>{const cr=credit(c);return {الدرجة:cr.grade,الوصف:cr.txt,النقاط:cr.score,العوامل:cr.F.map(f=>f.n+': '+f.v+' ('+f.p+')'),صافي_التدفق_الشهري:Math.round(cr.net),DBR_الحالي:pct(cr.dbr0)}})(),ملاءة:c.malaa||'غير متوفرة',العمر:c.age,سنوات_النشاط:c.yrs,نسبة_السداد_من_الدخل_المتوقع:OFF&&!OFF.base.stress?(OFF.sRate*100).toFixed(1)+'%':null,قاعدة_السحب:'نسبة ثابتة من الدخل؛ إذا الدخل الفعلي أقل من 70% من المتوقع يسحب النسبة من الفعلي والفرق ينتقل للأشهر القوية؛ لا يتجاوز 60% من دخل الشهر',إشارة_ضغط:a.stress,تنبيهات:alertsFor(c,a,true).slice(0,4).map(x=>x.t+': '+x.b)}}
 function ctxNow(){if(cust)return JSON.stringify(ctxClient(cust));return JSON.stringify({المحفظة:C.map(c=>{const cr=credit(c),a=cr.a;return {العميل:c.uploaded?'عميل مرفوع':c.n,النشاط:c.r,التقييم:cr.grade,ملاءة:c.malaa?c.malaa.score:null,دخل_الشهر_القادم:Math.round(a.fc[0]),القرض_المناسب:Math.round(a.flexP*cr.factor),إشارة_ضغط:a.stress}})})}
 function setupChat(){
