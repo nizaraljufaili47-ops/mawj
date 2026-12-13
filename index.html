@@ -391,6 +391,7 @@ body{background:var(--sk-bg)}
 .kpi.hl .v{background:none;color:#fff;-webkit-background-clip:border-box;background-clip:border-box}
 .kpi.hl .small,.kpi.hl .muted{color:#fff}
 .kpi.hl::after{opacity:0}
+.kpis.loank .kpi .ks{white-space:normal;line-height:1.5}
 section[data-v=list] .kpi{padding-inline-start:86px;min-height:108px;align-content:center}
 section[data-v=list] .kpi::before{content:"";position:absolute;inset-inline-start:22px;top:50%;translate:0 -50%;width:46px;height:46px;border-radius:15px;background:var(--sk-logo);box-shadow:0 8px 16px -8px rgb(42 155 242 / .8)}
 section[data-v=list] .kpi>span:first-child{position:relative}
@@ -667,8 +668,8 @@ section[data-v=list] .kpi:nth-child(4)::after{-webkit-mask-image:url("data:image
           <div class="glass"><div class="ch"><b>تفاصيل الطلب</b></div><dl class="kv" id="rvReq"></dl></div>
           <div class="glass"><div class="ch"><b>تقييم موج</b><span class="grade" id="rvGr"></span></div><dl class="kv" id="rvModel"></dl><p class="note" id="rvRec" style="margin-top:var(--space-sm)"></p></div>
         </div>
-        <div class="glass" style="margin-top:var(--space-lg)"><div class="ch"><b>اختبار الضغط</b><span class="small muted">هل يكفي خزّان لتغطية القسط الثابت إذا انخفض الدخل عن التوقع؟</span></div>
-          <table class="stack"><thead><tr><th>الحالة</th><th class="num">أعلى نسبة قسط</th><th class="num">أشهر لا يغطيها خزّان</th><th>النتيجة</th></tr></thead><tbody id="rvStress"></tbody></table></div>
+        <div class="glass" style="margin-top:var(--space-lg)"><div class="ch"><b>اختبار الضغط</b><span class="small muted">هل يكفي خزّان لدفع القسط في الأشهر الضعيفة إذا انخفض الدخل عن التوقع؟</span></div>
+          <table class="stack"><thead><tr><th>الحالة</th><th class="num">أقل رصيد لخزّان</th><th class="num">أشهر لا يغطيها خزّان</th><th>النتيجة</th></tr></thead><tbody id="rvStress"></tbody></table></div>
         <div class="glass" style="margin-top:var(--space-lg)"><div class="ch"><b>قرار الاعتماد</b><button class="linkbtn" type="button" id="rvOpen">افتح ملف العميل</button></div>
           <fieldset class="dec"><legend class="visually-hidden">القرار</legend>
             <label class="check"><input type="radio" name="dec" value="ok" checked> اعتماد بالمبلغ المطلوب</label>
@@ -770,7 +771,8 @@ section[data-v=list] .kpi:nth-child(4)::after{-webkit-mask-image:url("data:image
       </section>
 
       <section data-v="offer" hidden>
-        <div class="ph"><div><h2>جهّز عرض القرض</h2><p>قسط شهري ثابت بفائدة ثابتة، يُحسب من مبلغ القرض. في الأشهر القوية يُحوَّل الفائض إلى «خزّان»، وفي الأشهر الضعيفة يُدفع القسط منه. الحد الأقصى هو أعلى مبلغ يبقى معه رصيد خزّان كافياً في كل شهر.</p></div></div>
+        <div class="ph"><div><h2>جهّز عرض القرض</h2><p>قسط شهري ثابت بفائدة 6% متناقصة (جدول إطفاء)، يُحسب من مبلغ القرض. في الشهر الذي يزيد فيه الدخل عن متوسطه تُحوَّل الزيادة إلى «خزّان»، وفي الشهر الأقل من المتوسط يدفع خزّان القسط. الحد الأقصى أعلى مبلغ يكفي معه خزّان في كل الأشهر، ولا يتجاوز قسطه مع الالتزامات 60% من متوسط الدخل.</p></div></div>
+        <div class="kpis loank" id="loanK" style="margin-bottom:var(--space-lg)"></div>
         <div class="grid2e">
           <div>
             <div class="controls">
@@ -779,17 +781,17 @@ section[data-v=list] .kpi:nth-child(4)::after{-webkit-mask-image:url("data:image
             </div>
             <label class="f">المبلغ المعروض: <b class="num" id="amtV"></b><input type="range" id="amt" min="500" step="100"></label>
             <div class="rows" id="loanRows" style="margin-top:var(--space-sm)"></div>
-            <p class="small muted" style="margin-top:var(--space-sm)">الفائدة 6% سنوياً ثابتة طوال مدة القرض، وهو السقف الذي حدده البنك المركزي العُماني للقرض الشخصي. المبلغ المخصص للسداد كل شهر 60% من الدخل المتوقع بعد هامش الأمان، مطروحاً منه الالتزامات. الأرقام استرشادية، والقرار النهائي للبنك.</p>
+            <p class="small muted" style="margin-top:var(--space-sm)">الفائدة 6% سنوياً متناقصة على الرصيد المتبقي، وهو السقف الذي حدده البنك المركزي العُماني للقرض الشخصي. الدخل المستخدم هو الدخل المتوقع بعد هامش الأمان. الأرقام استرشادية، والقرار النهائي للبنك.</p>
           </div>
           <div class="glass"><div class="ch"><b>القسط مقابل دخل العميل المتوقع</b></div><div class="fig s" id="figL" role="img" aria-label="القسط الشهري مقابل الدخل المتوقع"><svg id="svgL"></svg></div>
-            <div class="legend"><span><i class="g"></i>الدخل بعد هامش الأمان</span><span><i></i>القسط الثابت</span><span><i class="kz-b"></i>رصيد خزّان</span><span><i class="d"></i>60% من الدخل</span></div></div>
+            <div class="legend"><span><i class="g"></i>الدخل بعد هامش الأمان</span><span><i></i>القسط الثابت</span><span><i class="kz-b"></i>رصيد خزّان</span><span><i class="d"></i>متوسط الدخل</span></div></div>
         </div>
         <div class="grid2e" style="margin-top:var(--space-lg)">
           <div class="pitchcard" id="pitch"></div>
           <div id="applyBox"></div>
         </div>
         <div class="glass" id="kzLCard" style="margin-top:var(--space-lg)"><div class="ch"><b>جدول السداد و«خزّان»</b><span class="small muted" id="kzLH"></span></div>
-          <table class="stack"><thead><tr><th>الشهر</th><th class="num">الدخل المتوقع</th><th class="num">المخصص للسداد</th><th class="num">القسط الثابت</th><th class="num">إلى خزّان / منه</th><th class="num">رصيد خزّان</th></tr></thead><tbody id="kzLTb"></tbody></table></div>
+          <table class="stack"><thead><tr><th>الشهر</th><th class="num">الدخل المتوقع</th><th class="num">القسط الثابت</th><th class="num">منه فائدة</th><th class="num">منه أصل</th><th class="num">المتبقي من القرض</th><th>يدفع القسط</th><th class="num">إلى خزّان / منه</th><th class="num">رصيد خزّان</th></tr></thead><tbody id="kzLTb"></tbody></table></div>
         <div class="glass" id="ruleCard" style="margin-top:var(--space-lg)">
           <div class="ch"><b>قاعدة السداد الشهري مع «خزّان»</b><span class="small muted">محاكاة شهر بدخل فعلي مختلف عن التوقع</span></div>
           <div class="grid2e">
@@ -844,7 +846,7 @@ section[data-v=list] .kpi:nth-child(4)::after{-webkit-mask-image:url("data:image
         </div>
         <div class="grid2e" style="margin-top:var(--space-lg)">
           <div><div class="ch"><b>نسبة الالتزامات (DBR) قبل القرض وبعده</b></div><div class="rows" id="dbrRows"></div><p class="small muted" style="margin-top:var(--space-xs)">محسوبة على القرض المعروض حالياً في «عرض القرض»، ومقابل الدخل المتوقع لكل شهر.</p></div>
-          <div><div class="ch"><b>اختبار الضغط</b><span class="small muted">إذا انخفض دخل العميل عن التوقع</span></div><table class="stack"><thead><tr><th>السيناريو</th><th class="num">أعلى DBR</th><th class="num">أشهر لا يغطيها خزّان</th><th class="num">المبلغ المؤجل</th><th>النتيجة</th></tr></thead><tbody id="stressRows"></tbody></table></div>
+          <div><div class="ch"><b>اختبار الضغط</b><span class="small muted">إذا انخفض دخل العميل عن التوقع</span></div><table class="stack"><thead><tr><th>السيناريو</th><th class="num">أقل رصيد لخزّان</th><th class="num">أشهر لا يغطيها خزّان</th><th class="num">المبلغ المؤجل</th><th>النتيجة</th></tr></thead><tbody id="stressRows"></tbody></table></div>
         </div>
       </section>
 
@@ -887,8 +889,12 @@ const MS=['ينا','فبر','مار','أبر','ماي','يون','يول','أغس
 const Y0=2024,RATE=0.06,SHARE=0.40,CAP=0.60,CAPP=Math.round(CAP*100)+'%';
 function profitSplit(amount,inst){const p=Math.max(0,sum(inst)-amount);return {p,mawj:p*SHARE,bank:p*(1-SHARE)}}
 const KZ0=0.5;/* نصف رصيد الحساب الحالي رصيداً افتتاحياً لخزّان */
-function kzLoan(b,inst){let bal=b.r0,max=bal,draws=0,dep=0,wd=0,short=0;const rows=[];
-  for(let i=0;i<b.term;i++){const c=b.capm[i],ins=inst[i]||0,d=c-ins;bal+=d;let s=0;if(bal<0){s=-bal;short+=s;bal=0}if(d<0){draws++;wd+=-d}else dep+=d;rows.push({c,ins,d,b:bal,s});max=Math.max(max,bal)}
+function annuity(n,rate){const i=rate/12;return n<=0?0:i?(1-Math.pow(1+i,-n))/i:n}
+function amort(P,I,n,rate){const i=rate/12;let bal=P;const out=[];for(let k=0;k<n;k++){const int=bal*i,pr=Math.min(bal,I-int);bal=Math.max(0,bal-pr);out.push({int,pr,bal})}return out}
+function kzLoan(b,inst,inc,thr){inc=inc||b.inc;thr=thr??b.avgI;let bal=b.r0,max=bal,draws=0,dep=0,wd=0,short=0;const rows=[];
+  for(let i=0;i<b.term;i++){const v=inc[i]||0,ins=inst[i]||0;let dp=0,tk=0,s=0;
+    if(v>=thr){dp=v-thr;bal+=dp;dep+=dp}else if(ins>0){tk=Math.min(ins,bal);bal-=tk;s=ins-tk;draws++;wd+=tk;short+=s}
+    rows.push({v,ins,dp,tk,s,d:dp-tk,b:bal,weak:v<thr});max=Math.max(max,bal)}
   return {rows,max,draws,dep,wd,short}}
 const sgn=v=>'\u2066'+(v>=0?'+':'−')+fmt(Math.abs(v))+'\u2069';
 const $=id=>document.getElementById(id);
@@ -930,19 +936,19 @@ function analyse(p,term,obl,o={}){
   if(test){const g=fit(x.slice(0,n-test),p.s);let e=0;for(let h=0;h<test;h++)e+=Math.abs(g(h)-x[n-test+h])/Math.max(1,x[n-test+h]);err=e/test;acc=Math.max(0,100-err*100)}
   const hair=Math.min(0.35,Math.max(0.1,err));
   let stress=false;if(n>=15){const a=sum(x.slice(n-3)),b=sum(x.slice(n-15,n-12));stress=b>0&&a/b<0.6}
-  const ex=o.extra||[],cons=fc.map(v=>v*(1-hair)),capm=cons.slice(0,term).map((v,i)=>v*CAP-obl-(ex[i]||0)),k=1+rate*term/12;
-  /* قسط ثابت بفائدة ثابتة: أعلى قسط يبقى معه رصيد خزّان موجباً في كل شهر */
-  const r0=o.r0??Math.max(0,Math.round((p.bal||0)*KZ0)),payN=term-grace;let pre=r0,I=Infinity,cn=0;
-  for(let i=0;i<term;i++){pre+=capm[i];if(i<grace)continue;cn++;I=Math.min(I,pre/cn)}
-  I=cn?Math.max(0,I):0;
-  const cap=stress?0:I*payN/k,fixInst=I;
+  const ex=o.extra||[],cons=fc.map(v=>v*(1-hair)),inc=cons.slice(0,term),avgI=sum(inc)/term,k=annuity(term-grace,rate);
+  /* قسط ثابت بفائدة متناقصة. الزيادة عن متوسط الدخل تُحوَّل إلى خزّان، وخزّان يدفع القسط في الأشهر الأقل من المتوسط */
+  const r0=o.r0??Math.max(0,Math.round((p.bal||0)*KZ0)),payN=term-grace,exA=ex.length?sum(ex.slice(0,term))/term:0;
+  let D=r0,Wn=0,Ikz=Infinity;for(let i=0;i<term;i++){if(inc[i]>=avgI)D+=inc[i]-avgI;else if(i>=grace){Wn++;Ikz=Math.min(Ikz,D/Wn)}}
+  const Iaff=Math.max(0,CAP*avgI-obl-exA),I=Math.max(0,Math.min(Iaff,Ikz)),capm=inc.map(()=>I),limI=Ikz<Iaff?'kz':'aff';
+  const cap=stress?0:I*k,fixInst=I;
   let flexP=cap,limitedBy='income';
   if(o.cost!=null){const lim=o.cost*(o.share||0.8);if(lim<cap){flexP=lim;limitedBy='cost'}}
-  const scale=cap>0?flexP/cap:0,inst=capm.map((_,i)=>i<grace?0:I*scale),fixP=flexP;
+  const scale=cap>0?flexP/cap:0,inst=inc.map((_,i)=>i<grace?0:I*scale),fixP=flexP;
   const start=(p.s+n)%12,startYear=p.y0+Math.floor((p.s+n)/12);
   const f36=fc.slice(0,36),avg=sum(f36)/36;
   const payIn=inst.slice(grace);
-  return {fc,acc,err,test,hair,stress,cons,capm,r0,payN,k,inst,flexP,fixP,fixInst,avg,total3:sum(f36),start,startYear,term,obl,n,rate,grace,limitedBy,cap,minI:payIn.length?Math.min(...payIn):0,maxI:payIn.length?Math.max(...payIn):0};
+  return {fc,acc,err,test,hair,stress,cons,capm,inc,avgI,Iaff,limI,r0,payN,k,inst,flexP,fixP,fixInst,avg,total3:sum(f36),start,startYear,term,obl,n,rate,grace,limitedBy,cap,minI:payIn.length?Math.min(...payIn):0,maxI:payIn.length?Math.max(...payIn):0};
 }
 function alertsFor(p,A,forBank){
   const out=[],avg=sum(A.fc.slice(0,12))/12;
@@ -951,8 +957,8 @@ function alertsFor(p,A,forBank){
     const v=A.fc[h],ch=(v-avg)/avg,mi=(A.start+h)%12,yr=A.startYear+Math.floor((A.start+h)/12),mon=MF[mi]+' '+yr,ins=A.inst[h]||0;
     if(Math.abs(ch)<0.2)continue;
     const down=ch<0,pct=Math.round(Math.abs(ch)*100);
-    if(forBank)out.push({d:down,t:(down?'انخفاض':'ارتفاع')+' متوقع في '+mon,m:'متابعة السداد',b:A.stress?'العميل تحت المراقبة، لا قروض جديدة.':'دخل متوقع '+fmt(v)+' والقسط الثابت '+fmt(ins)+'. '+(down?'يُدفع جزء من القسط من رصيد خزّان.':'يُحوَّل الفائض إلى خزّان.')});
-    else out.push({d:down,t:(down?'انخفاض':'ارتفاع')+' متوقع في '+mon,m:(down?'أقل':'أعلى')+' من متوسطك بـ '+pct+'%',b:down?'دخلك المتوقع نحو '+fmt(v)+'.'+(A.stress?'':' قسطك ثابت '+fmt(ins)+'، ويُكمل «خزّان» الفرق تلقائياً، ولا يلزمك أي إجراء.'):'دخلك المتوقع نحو '+fmt(v)+'.'+(A.stress?'':' يُحوَّل الفائض تلقائياً إلى «خزّان» ليغطي قسطك في الأشهر الضعيفة.')});
+    if(forBank)out.push({d:down,t:(down?'انخفاض':'ارتفاع')+' متوقع في '+mon,m:'متابعة السداد',b:A.stress?'العميل تحت المراقبة، لا قروض جديدة.':'دخل متوقع '+fmt(v)+' والقسط الثابت '+fmt(ins)+'. '+(down?'الدخل أقل من المتوسط، فيدفع خزّان القسط.':'تُحوَّل الزيادة عن المتوسط إلى خزّان.')});
+    else out.push({d:down,t:(down?'انخفاض':'ارتفاع')+' متوقع في '+mon,m:(down?'أقل':'أعلى')+' من متوسطك بـ '+pct+'%',b:down?'دخلك المتوقع نحو '+fmt(v)+'.'+(A.stress?'':' قسطك ثابت '+fmt(ins)+'، ويدفعه «خزّان» هذا الشهر تلقائياً، ولا يلزمك أي إجراء.'):'دخلك المتوقع نحو '+fmt(v)+'.'+(A.stress?'':' تُحوَّل الزيادة عن متوسط دخلك تلقائياً إلى «خزّان» ليدفع قسطك في الأشهر الأقل.')});
   }
   if(!out.length)out.push({d:0,t:forBank?p.n+': وضع مستقر':'السنة القادمة مستقرة',m:'توقّع النموذج',b:'لا تغيّرات كبيرة متوقعة في الدخل خلال 12 شهر.'});
   return out;
@@ -991,7 +997,7 @@ function chartLoan(){
   const max=Math.max(...inc,...(kz?kz.rows.map(r=>r.b):[0]))*1.08||1,y=v=>H-pb-(v/max)*(H-pb-8),X=i=>W-4-(i+0.5)*step;let g='';
   inc.forEach((v,i)=>{g+=`<rect class="bar inc" x="${(X(i)-bw/2).toFixed(1)}" y="${y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,H-pb-y(v)).toFixed(1)}" rx="1.5"/>`;
     if(!A.stress)g+=`<rect class="bar" x="${(X(i)-bw/2).toFixed(1)}" y="${y(pay[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,H-pb-y(pay[i])).toFixed(1)}" rx="1.5"/>`});
-  let d='';inc.forEach((v,i)=>{d+=(i?'L':'M')+X(i).toFixed(1)+' '+y(v*CAP).toFixed(1)});g+=`<path class="cap" d="${d}"/>`;
+  g+=`<line class="cap" x1="4" x2="${W-4}" y1="${y(A.avgI).toFixed(1)}" y2="${y(A.avgI).toFixed(1)}"/>`;
   if(kz){let ln='';kz.rows.forEach((r,i)=>{ln+=(i?'L':'M')+X(i).toFixed(1)+' '+y(r.b).toFixed(1)});g+=`<path class="kzL" d="${ln}" fill="none"/>`}
   inc.forEach((_,i)=>{const m=(A.start+i)%12;if(m!==0&&i!==0)return;g+=`<text class="axis" x="${(X(i)+step/2-2).toFixed(1)}" y="${H-4}" text-anchor="end">${m===0?A.startYear+Math.floor((A.start+i)/12):MS[m]}</text>`});
   s.innerHTML=g;
@@ -1114,13 +1120,14 @@ function offerFor(c,term,obl,amount){
   return {base,cr,max,amount:amt,inst,sRate:sum(inst)/sum(base.fc.slice(0,term)),blocked:false};
 }
 function safeAmount(o,d=0.2){
-  if(o.blocked)return 0;const b=o.base;let pre=b.r0,I=Infinity,cn=0;
-  for(let i=0;i<b.term;i++){pre+=CAP*(1-d)*b.fc[i]-b.obl;if(i<b.grace)continue;cn++;I=Math.min(I,pre/cn)}
-  const P=cn?Math.max(0,I)*b.payN/b.k:0;
-  return Math.max(0,Math.floor(Math.min(o.amount,P)/100)*100);
+  if(o.blocked)return 0;const b=o.base;let D=b.r0,Wn=0,I=Infinity;
+  const inc=b.inc.map(v=>v*(1-d)),avg=sum(inc)/b.term;
+  for(let i=0;i<b.term;i++){if(inc[i]>=b.avgI)D+=inc[i]-b.avgI;else if(i>=b.grace){Wn++;I=Math.min(I,D/Wn)}}
+  I=Math.max(0,Math.min(I,CAP*avg-b.obl));
+  return Math.max(0,Math.floor(Math.min(o.amount,I*b.k)/100)*100);
 }
 function stressTest(o){
-  const b=o.base;return [0,0.2,0.3].map(d=>{let mx=0,over=0,def=0,bal=b.r0;for(let i=0;i<b.term;i++){const act=b.fc[i]*(1-d),pay=o.inst[i]+b.obl;mx=Math.max(mx,pay/Math.max(1,act));bal+=CAP*act-b.obl-o.inst[i];if(bal<0){over++;def+=-bal;bal=0}}
+  const b=o.base;return [0,0.2,0.3].map(d=>{const inc=b.inc.map(v=>v*(1-d)),kz=kzLoan(b,o.inst,inc);let mx=Infinity,over=0,def=0;kz.rows.forEach((r,i)=>{if(r.weak&&r.ins>0)mx=Math.min(mx,r.b);if(r.s>0.5){over++;def+=r.s}});if(mx===Infinity)mx=kz.max;
     const tot=sum(o.inst),res=over===0?'قادر على السداد':def<=0.1*tot?'يسدد مع تأجيل بسيط':'تلزم المراجعة';return {d,mx,over,def,res}});
 }
 
@@ -1621,14 +1628,14 @@ function renderCT(){
   let h='<div class="ch"><b>دفعات العقود المتوقعة والقسط الثابت</b><span class="small muted">أول '+n+' شهراً، بعد ترحيل التأخر</span></div><table class="stack"><thead><tr><th>الشهر</th><th class="num">دفعات العقود</th><th class="num">القسط الثابت</th><th class="num">إلى خزّان / منه</th><th class="num">رصيد خزّان</th></tr></thead><tbody>';
   for(let k=0;k<n;k++)h+='<tr><td></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>';
   $('ctPlan').innerHTML=h+'</tbody></table><p class="note" id="ctKz" style="margin-top:var(--space-sm)"></p>';const tb=$('ctPlan').querySelector('tbody');
-  const oL=offerFor(cust,+$('term').value||36,Math.max(0,+$('obl').value||0),amtSel),oblL=oL.base.obl;let kb=oL.base.r0,kShort=0,kMon=0;
-  for(let k=0;k<n;k++){const c=tb.rows[k].cells,mi=(b0+k)%12,yr=y0+Math.floor((b0+k)/12),d=ct.plan[k]-A0.fc[k];c[0].textContent=MF[mi]+' '+yr;c[1].textContent=fmt(ct.plan[k]);
+  const oL=offerFor(cust,+$('term').value||36,Math.max(0,+$('obl').value||0),amtSel),cAvg=sum(ct.plan.slice(0,n))/Math.max(1,n);let kb=oL.base.r0,kShort=0,kMon=0;
+  for(let k=0;k<n;k++){const c=tb.rows[k].cells,mi=(b0+k)%12,yr=y0+Math.floor((b0+k)/12),v=ct.plan[k];c[0].textContent=MF[mi]+' '+yr;c[1].textContent=fmt(v);
    if(oL.blocked){c[2].textContent=c[3].textContent=c[4].textContent='—';continue}
-   const ins=oL.inst[k]||0,dz=ct.plan[k]*CAP-oblL-ins;kb+=dz;let sh=0;if(kb<0){sh=-kb;kShort+=sh;kMon++;kb=0}
-   c[2].textContent=fmt(ins);c[3].textContent='\u2066'+(dz>=0?'+':'−')+fmt(Math.abs(dz))+'\u2069';c[3].className='num '+(dz>=0?'ok':'warn');c[4].textContent=fmt(kb);if(sh>0.5)c[4].className='num warn'}
+   const ins=oL.inst[k]||0;let dz=0;if(v>=cAvg){dz=v-cAvg;kb+=dz}else if(ins>0){const tk=Math.min(ins,kb);kb-=tk;dz=-tk;if(ins-tk>0.5){kShort+=ins-tk;kMon++}}
+   c[2].textContent=fmt(ins);c[3].textContent=dz?'\u2066'+(dz>=0?'+':'−')+fmt(Math.abs(dz))+'\u2069':'—';c[3].className='num '+(dz>0?'ok':dz<0?'warn':'');c[4].textContent=fmt(kb)}
   label(tb);
   const kn=$('ctKz');if(oL.blocked){kn.textContent='لا يوجد قرض معروض لهذا العميل، فلا يوجد قسط لمقارنته بدفعات العقود.'}
-  else{kn.className='note'+(kShort>0.5?' warn':'');kn.textContent=kShort>0.5?'على دفعات العقود وحدها، لا يكفي رصيد خزّان لتغطية القسط الثابت ('+fmt(Math.max(...oL.inst))+') في '+kMon+(kMon>=3&&kMon<=10?' أشهر':kMon===2?' شهر':' شهر')+'، بفرق '+fmt(kShort)+'. الأنسب مبلغ أقل أو فترة سماح.':'على دفعات العقود وحدها، يغطي خزّان القسط الثابت ('+fmt(Math.max(...oL.inst))+') في كل الأشهر: فائض أشهر صرف المستخلصات يُحوَّل إلى خزّان ويدفع القسط في الأشهر الأخرى.'}
+  else{kn.className='note'+(kShort>0.5?' warn':'');kn.textContent='متوسط دفعات العقود '+fmt(cAvg)+' شهرياً. '+(kShort>0.5?'على دفعات العقود وحدها، لا يكفي خزّان لدفع القسط ('+fmt(Math.max(...oL.inst))+') في '+kMon+(kMon>=3&&kMon<=10?' أشهر':' شهر')+'، والباقي '+fmt(kShort)+' يُدفع من دخل آخر أو يلزم مبلغ أقل أو فترة سماح.':'على دفعات العقود وحدها، الزيادة عن المتوسط في أشهر صرف المستخلصات تُحوَّل إلى خزّان، وخزّان يدفع القسط ('+fmt(Math.max(...oL.inst))+') في كل الأشهر الأقل من المتوسط.')}
 }
 $('ctAdd').addEventListener('click',()=>{ctDraft.push({n:'',p:'gov',v:0,m:12,dl:60});ctRowsHtml()});
 $('ctDemo').addEventListener('click',()=>{const y=sum(cust.d.slice(-12));ctDraft=[{n:'صيانة مدارس، وزارة التربية',p:'gov',v:Math.round(y*0.55/500)*500,m:10,dl:75},{n:'رصف طرق داخلية، بلدية',p:'semi',v:Math.round(y*0.35/500)*500,m:8,dl:60},{n:'فيلا سكنية، عميل خاص',p:'priv',v:Math.round(y*0.2/500)*500,m:6,dl:20}];ctRowsHtml()});
@@ -1747,7 +1754,7 @@ function renderSum(){
   const o=$('offer');
   if(!max)o.innerHTML='<span class="small">القرض المناسب للعميل</span><span class="v warn">لا يُنصح بعرض قرض حالياً</span><p class="small muted"></p><div class="acts"><button class="btn ghost" type="button" data-go="risk">شوف المخاطر</button><button class="btn ghost" type="button" data-go="ask">كيف أناقش العرض معه؟</button></div>';
   else o.innerHTML=`<span class="small">القرض الشخصي المناسب للعميل (36 شهر)</span><span class="v num"></span><p class="small muted"></p><div class="acts"><button class="btn" type="button" data-go="offer">جهّز العرض</button><button class="btn ghost" type="button" data-go="report">التقرير الائتماني</button></div>`;
-  if(max){o.querySelector('.v').textContent='حتى '+fmt(max);o.querySelector('p').textContent='قسط شهري ثابت '+fmt(L.fixInst*max/L.flexP)+' بفائدة '+Math.round(RATE*100)+'% ثابتة. فائض الأشهر القوية يُحوَّل إلى «خزّان» ليغطي القسط في الأشهر الضعيفة.'+(cr.grade==='D'?' المبلغ مخفّض 20% حسب التقييم.':'')}
+  if(max){o.querySelector('.v').textContent='حتى '+fmt(max);o.querySelector('p').textContent='قسط شهري ثابت '+fmt(L.fixInst*max/L.flexP)+' بفائدة '+Math.round(RATE*100)+'% متناقصة. الزيادة عن متوسط دخله ('+fmt(L.avgI)+') تُحوَّل إلى «خزّان»، وخزّان يدفع القسط في الأشهر الأقل من المتوسط.'+(cr.grade==='D'?' المبلغ مخفّض 20% حسب التقييم.':'')}
   else o.querySelector('p').textContent=L.stress?'دخل آخر 3 أشهر أقل من 60% من نفس الفترة السنة الماضية. الأنسب تساعده يرتب التزاماته الحالية.':'تقييم المخاطر منخفض. راجع العوامل قبل أي عرض.';
   bindGo(o);
   const r=reqs.filter(x=>x.cid===cust.id).slice(-1)[0];
@@ -1785,23 +1792,27 @@ function renderForecast(){
 /* offer */
 function renderOffer(){
   const o=offerFor(cust,+$('term').value,Math.max(0,+$('obl').value||0),amtSel),base=o.base;LV=base;OFF=null;
-  if(o.blocked){$('amt').disabled=true;$('amtV').textContent='غير متاح';$('loanRows').innerHTML='<p class="note warn"><b>لا يُنصح بعرض قرض:</b> <span></span></p>';$('loanRows').querySelector('span').textContent=o.cr.txt+'.';$('pitch').innerHTML='<b>العرض غير متاح لهذا العميل حالياً</b><p class="muted">الأنسب تعرض عليه ترتيب التزاماته الحالية، وتتابع دخله في الأشهر القادمة.</p>';$('applyBox').innerHTML='';$('kzLCard').hidden=true;renderRule();chartLoan();return}
+  if(o.blocked){$('loanK').innerHTML='';$('amt').disabled=true;$('amtV').textContent='غير متاح';$('loanRows').innerHTML='<p class="note warn"><b>لا يُنصح بعرض قرض:</b> <span></span></p>';$('loanRows').querySelector('span').textContent=o.cr.txt+'.';$('pitch').innerHTML='<b>العرض غير متاح لهذا العميل حالياً</b><p class="muted">الأنسب تعرض عليه ترتيب التزاماته الحالية، وتتابع دخله في الأشهر القادمة.</p>';$('applyBox').innerHTML='';$('kzLCard').hidden=true;renderRule();chartLoan();return}
   $('kzLCard').hidden=false;
   $('amt').disabled=false;$('amt').max=o.max;amtSel=o.amount;$('amt').value=amtSel;
   const inst=o.inst,sRate=o.sRate;LV=Object.assign({},base,{inst});OFF={inst,sRate,base};
-  const mn=Math.min(...inst.slice(base.grace)),mx=Math.max(...inst),I=mx,kz=kzLoan(base,inst),avgShare=(I+base.obl)/Math.max(1,sum(base.cons.slice(0,base.term))/base.term);
+  const mn=Math.min(...inst.slice(base.grace)),mx=Math.max(...inst),I=mx,kz=kzLoan(base,inst),avgShare=(I+base.obl)/Math.max(1,base.avgI),am=amort(amtSel,I,base.payN,RATE);
   $('amtV').textContent=fmt(amtSel)+' من أصل '+fmt(o.max);
-  $('loanRows').innerHTML=`<div class="row"><span>تقييم المخاطر</span><b>${o.cr.grade}، ${o.cr.txt}</b></div><div class="row"><span>القسط الشهري الثابت</span><b class="num">${fmt(I)}</b></div><div class="row"><span>نسبة الفائدة</span><b class="num">${Math.round(RATE*100)}% سنوياً، ثابتة</b></div><div class="row"><span>إجمالي السداد</span><b class="num">${fmt(sum(inst))}</b></div><div class="row"><span>القسط والالتزامات من متوسط الدخل المتوقع</span><b class="num ok">${Math.round(avgShare*100)}%</b></div><div class="row"><span>رصيد خزّان الافتتاحي (${Math.round(KZ0*100)}% من رصيد الحساب)</span><b class="num">${fmt(base.r0)}</b></div><div class="row"><span>أشهر يدفع فيها خزّان جزءاً من القسط</span><b class="num">${kz.draws} من ${base.term}</b></div><div class="row"><span>أعلى رصيد في خزّان</span><b class="num">${fmt(kz.max)}</b></div>`;
+  {const tot=sum(inst),prof=tot-amtSel,Iv=Math.max(...inst);
+   $('loanK').innerHTML=`<div class="kpi hl"><span class="small">قيمة القرض</span><span class="v num">${fmt(amtSel)}</span><span class="ks">على ${base.term} شهراً</span></div><div class="kpi"><span class="small muted">قيمة الدفعة</span><span class="v num">${fmt(tot)}</span><span class="ks">إجمالي ما يدفعه العميل أثناء القرض</span></div><div class="kpi"><span class="small muted">نسبة الأرباح (ثابتة)</span><span class="v num">${Math.round(RATE*100)}%</span><span class="ks">سنوياً، أرباح ${fmt(prof)} = ${(prof/Math.max(1,amtSel)*100).toFixed(1)}% من القرض</span></div><div class="kpi"><span class="small muted">قيمة القسط (ثابت)</span><span class="v num">${fmt(Iv)}</span><span class="ks">نفس المبلغ كل شهر لمدة ${base.payN} شهراً</span></div>`}
+  $('loanRows').innerHTML=`<div class="row"><span>تقييم المخاطر</span><b>${o.cr.grade}، ${o.cr.txt}</b></div><div class="row"><span>متوسط الدخل الشهري المتوقع</span><b class="num">${fmt(base.avgI)}</b></div><div class="row"><span>القسط والالتزامات من متوسط الدخل</span><b class="num ok">${Math.round(avgShare*100)}%</b></div><div class="row"><span>رصيد خزّان الافتتاحي (${Math.round(KZ0*100)}% من رصيد الحساب)</span><b class="num">${fmt(base.r0)}</b></div><div class="row"><span>أشهر يدفع فيها خزّان القسط</span><b class="num">${kz.draws} من ${base.term}</b></div><div class="row"><span>أعلى رصيد في خزّان</span><b class="num">${fmt(kz.max)}</b></div>`;
   {const ps=profitSplit(amtSel,inst);$('loanRows').insertAdjacentHTML('beforeend',`<div class="split"><b>توزيع أرباح التمويل</b><div class="row"><span>إجمالي أرباح التمويل (${Math.round(RATE*100)}% سنوياً)</span><b class="num">${fmt(ps.p)}</b></div><div class="row"><span>حصة موج (${Math.round(SHARE*100)}%)</span><b class="num ok">${fmt(ps.mawj)}</b></div><div class="row"><span>حصة البنك (${Math.round((1-SHARE)*100)}%)</span><b class="num">${fmt(ps.bank)}</b></div><p class="small muted">نسبة مقترحة ضمن اتفاقية تقاسم الإيرادات مع البنك، قابلة للتفاوض.</p></div>`)}
   const safe=safeAmount(Object.assign({},o,{amount:o.max,inst:base.inst.map(v=>v*o.max/base.flexP)}));
-  if(safe&&amtSel>safe){$('loanRows').insertAdjacentHTML('beforeend','<div class="note"><b>اقتراح موج:</b> <span></span> <button class="linkbtn" type="button" id="useSafe">اعرض المبلغ الآمن</button></div>');$('loanRows').querySelector('.note span').textContent='إذا انخفض دخل العميل 20% عن التوقع، لا يكفي خزّان لتغطية القسط الثابت في بعض الأشهر. المبلغ الذي يتحمل هذا الانخفاض '+fmt(safe)+'.';$('useSafe').addEventListener('click',()=>{amtSel=safe;renderOffer()})}
-  else if(safe&&amtSel<=safe)$('loanRows').insertAdjacentHTML('beforeend','<p class="note"><b>المبلغ يتحمل انخفاض الدخل 20%</b> ويبقى خزّان قادراً على تغطية القسط الثابت في كل الأشهر.</p>');
-  const first=inst.slice(0,6).map((v,i)=>`<tr><td>${MF[(base.start+i)%12]} ${base.startYear+Math.floor((base.start+i)/12)}</td><td class="num">${fmt(base.fc[i])}</td><td class="num">${fmt(v)}</td><td class="num ${kz.rows[i].d>=0?'ok':'warn'}">${sgn(kz.rows[i].d)}</td></tr>`).join('');
-  $('pitch').innerHTML=`<span class="small muted">عرض موج للعميل</span><b class="cn"></b><span class="v num">${fmt(amtSel)}</span><span class="muted">على ${base.term} شهراً بقسط ثابت ${fmt(I)} وفائدة ${Math.round(RATE*100)}% ثابتة. في الأشهر القوية يُحوَّل الفائض إلى «خزّان»، وفي الأشهر الضعيفة يُدفع قسطك منه.</span><table><thead><tr><th>الشهر</th><th class="num">دخلك المتوقع</th><th class="num">قسطك</th><th class="num">خزّان</th></tr></thead><tbody>${first}</tbody></table><span class="small muted">عرض استرشادي غير ملزم. القرار النهائي بعد موافقة البنك، ولك الحق في رفض العرض.</span>`;
+  if(safe&&amtSel>safe){$('loanRows').insertAdjacentHTML('beforeend','<div class="note"><b>اقتراح موج:</b> <span></span> <button class="linkbtn" type="button" id="useSafe">اعرض المبلغ الآمن</button></div>');$('loanRows').querySelector('.note span').textContent='إذا انخفض دخل العميل 20% عن التوقع، لا يكفي خزّان لدفع القسط في بعض الأشهر الضعيفة. المبلغ الذي يتحمل هذا الانخفاض '+fmt(safe)+'.';$('useSafe').addEventListener('click',()=>{amtSel=safe;renderOffer()})}
+  else if(safe&&amtSel<=safe)$('loanRows').insertAdjacentHTML('beforeend','<p class="note"><b>المبلغ يتحمل انخفاض الدخل 20%</b> ويبقى خزّان قادراً على دفع القسط في كل الأشهر الضعيفة.</p>');
+  const first=inst.slice(0,6).map((v,i)=>`<tr><td>${MF[(base.start+i)%12]} ${base.startYear+Math.floor((base.start+i)/12)}</td><td class="num">${fmt(base.inc[i])}</td><td class="num">${fmt(v)}</td><td class="num ${kz.rows[i].d>=0?'ok':'warn'}">${kz.rows[i].weak?'يدفعه خزّان':kz.rows[i].dp>0.5?sgn(kz.rows[i].dp):'—'}</td></tr>`).join('');
+  $('pitch').innerHTML=`<span class="small muted">عرض موج للعميل</span><b class="cn"></b><span class="v num">${fmt(amtSel)}</span><span class="muted">على ${base.term} شهراً بقسط ثابت ${fmt(I)} وفائدة ${Math.round(RATE*100)}% متناقصة. متوسط دخلك المتوقع ${fmt(base.avgI)}: ما يزيد عنه في أي شهر يُحوَّل إلى «خزّان»، وفي الشهر الأقل منه يدفع خزّان قسطك.</span><table><thead><tr><th>الشهر</th><th class="num">دخلك المتوقع</th><th class="num">قسطك</th><th class="num">خزّان</th></tr></thead><tbody>${first}</tbody></table><span class="small muted">عرض استرشادي غير ملزم. القرار النهائي بعد موافقة البنك، ولك الحق في رفض العرض.</span>`;
   $('pitch').querySelector('.cn').textContent=cust.n;
-  {const tb=$('kzLTb'),rows=kz.rows.slice(0,12);$('kzLH').textContent='أول 12 شهراً. المخصص للسداد = 60% من الدخل بعد هامش الأمان '+Math.round(base.hair*100)+'%، ناقص الالتزامات';
-   tb.innerHTML=rows.map(()=>'<tr><td></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>').join('');
-   rows.forEach((x,i)=>{const c=tb.rows[i].cells;c[0].textContent=MF[(base.start+i)%12]+' '+(base.startYear+Math.floor((base.start+i)/12));c[1].textContent=fmt(base.fc[i]);c[2].textContent=fmt(Math.max(0,x.c));c[3].textContent=fmt(x.ins);c[4].textContent=sgn(x.d);c[4].className='num '+(x.d>=0?'ok':'warn');c[5].textContent=fmt(x.b);if(x.s>0.5)c[5].className='num warn'});label(tb)}
+  {const tb=$('kzLTb'),rows=kz.rows.slice(0,12);$('kzLH').textContent='أول 12 شهراً. متوسط الدخل المتوقع '+fmt(base.avgI)+' بعد هامش الأمان '+Math.round(base.hair*100)+'%';
+   tb.innerHTML=rows.map(()=>'<tr><td></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td></td><td class="num"></td><td class="num"></td></tr>').join('');
+   rows.forEach((x,i)=>{const c=tb.rows[i].cells,a=am[i-base.grace];c[0].textContent=MF[(base.start+i)%12]+' '+(base.startYear+Math.floor((base.start+i)/12));c[1].textContent=fmt(x.v);c[2].textContent=fmt(x.ins);c[3].textContent=a?fmt(a.int):'—';c[4].textContent=a?fmt(a.pr):'—';c[5].textContent=a?fmt(a.bal):fmt(amtSel);
+     c[6].innerHTML='<span class="status"></span>';const st=c[6].firstChild;if(!x.ins){st.textContent='فترة سماح'}else if(!x.weak){st.className='status ok';st.textContent='دخل الشهر'}else if(x.s>0.5){st.className='status warn';st.textContent='خزّان '+fmt(x.tk)+' + الدخل '+fmt(x.s)}else{st.className='status';st.textContent='خزّان'}
+     c[7].textContent=x.dp>0.5?sgn(x.dp):x.tk>0.5?sgn(-x.tk):'—';c[7].className='num '+(x.dp>0.5?'ok':x.tk>0.5?'warn':'');c[8].textContent=fmt(x.b)});label(tb)}
   const box=$('applyBox');const pr=reqs.filter(r=>r.cid===cust.id&&r.status==='pending')[0],last=reqs.filter(r=>r.cid===cust.id&&r.decision).slice(-1)[0];
   if(me&&me.mgr){box.innerHTML='<p class="note"></p>';box.firstChild.textContent=pr?'عند العميل طلب بانتظار قرارك: '+fmt(pr.amount)+' على '+pr.term+' شهر. القرار من صفحة «طلبات الاعتماد».':'تقديم الطلب من صلاحية موظف الائتمان.'}
   else if(pr){box.innerHTML='<p class="note"><b>عند العميل طلب بانتظار الاعتماد:</b> <span></span></p>';box.querySelector('span').textContent=fmt(pr.amount)+' على '+pr.term+' شهر.'}
@@ -1822,20 +1833,20 @@ function renderRule(){
   const card=$('ruleCard');if(!OFF||OFF.base.stress){card.hidden=true;return}card.hidden=false;
   const {inst,sRate,base}=OFF;
   const I=Math.max(...inst);
-  $('ruleRows').innerHTML=`<div class="row"><span>القسط الشهري</span><b class="num">${fmt(I)} ثابت طوال المدة</b></div><div class="row"><span>نسبة الفائدة</span><b>${Math.round(RATE*100)}% سنوياً، ثابتة</b></div><div class="row"><span>موعد السحب</span><b>آخر يوم عمل في الشهر</b></div><div class="row"><span>شهر قوي: المخصص للسداد أعلى من القسط</span><b>يُسحب القسط، ويُحوَّل الفائض إلى «خزّان»</b></div><div class="row"><span>شهر ضعيف: المخصص أقل من القسط</span><b>يُكمل «خزّان» الفرق تلقائياً</b></div><div class="row"><span>إذا لم يكفِ رصيد خزّان</span><b>يُؤجَّل الباقي بالتنسيق مع البنك</b></div>`;
+  $('ruleRows').innerHTML=`<div class="row"><span>القسط الشهري</span><b class="num">${fmt(I)} ثابت طوال المدة</b></div><div class="row"><span>نسبة الفائدة</span><b>${Math.round(RATE*100)}% سنوياً، متناقصة</b></div><div class="row"><span>متوسط الدخل الشهري المتوقع</span><b class="num">${fmt(base.avgI)}</b></div><div class="row"><span>شهر دخله أعلى من المتوسط</span><b>يُدفع القسط من الدخل، وتُحوَّل الزيادة عن المتوسط إلى «خزّان»</b></div><div class="row"><span>شهر دخله أقل من المتوسط</span><b>يدفع «خزّان» القسط</b></div><div class="row"><span>إذا لم يكفِ رصيد خزّان</span><b>يُدفع الباقي من دخل الشهر، أو يُؤجَّل بالتنسيق مع البنك</b></div><div class="row"><span>موعد السحب</span><b>آخر يوم عمل في الشهر</b></div>`;
   const sel=$('simM'),prev=sel.value;
   sel.innerHTML=inst.slice(0,12).map((_,i)=>`<option value="${i}">${MF[(base.start+i)%12]} ${base.startYear+Math.floor((base.start+i)/12)}</option>`).join('');
   sel.value=prev!==''&&+prev<12?prev:'0';
-  const i=+sel.value;if($('simA').dataset.for!==String(i)+'|'+cust.id){$('simA').value=Math.round(base.fc[i]*0.6);$('simA').dataset.for=String(i)+'|'+cust.id}
+  const i=+sel.value;if($('simA').dataset.for!==String(i)+'|'+cust.id){$('simA').value=Math.round(base.inc[i]);$('simA').dataset.for=String(i)+'|'+cust.id}
   simRun();
 }
 function simRun(){
   if(!OFF)return;const {inst,base}=OFF,i=+$('simM').value,F=base.fc[i],act=Math.max(0,+$('simA').value||0),sched=inst[i];
-  const kz=kzLoan(base,inst),before=i?kz.rows[i-1].b:base.r0,alloc=Math.max(0,act*CAP-base.obl);
-  let fromInc,toKz=0,fromKz=0,carry=0,note;
-  if(alloc>=sched){fromInc=sched;toKz=alloc-sched;note='المخصص للسداد يغطي القسط، والفائض يُحوَّل إلى «خزّان».'}
-  else{fromInc=alloc;fromKz=Math.min(sched-alloc,before);carry=sched-alloc-fromKz;note=carry>0.5?'رصيد خزّان لا يكفي، فيُؤجَّل الباقي بالتنسيق مع البنك.':'دخل الشهر أقل من القسط، فيُكمل «خزّان» الفرق ولا يتأخر القسط.'}
-  $('simOut').innerHTML=`<div class="row"><span>الدخل المتوقع</span><b class="num">${fmt(F)}</b></div><div class="row"><span>القسط الثابت</span><b class="num">${fmt(sched)}</b></div><div class="row"><span>المدفوع من دخل الشهر</span><b class="num">${fmt(fromInc)}</b></div>`+(toKz>0.5?`<div class="row"><span>يُحوَّل إلى خزّان</span><b class="num ok">${fmt(toKz)}</b></div>`:'')+(fromKz>0.5?`<div class="row"><span>يُدفع من خزّان</span><b class="num warn">${fmt(fromKz)}</b></div>`:'')+`<div class="row"><span>رصيد خزّان بعد الشهر</span><b class="num">${fmt(before+toKz-fromKz)}</b></div>`+(carry>0.5?`<div class="row"><span>الفرق المؤجل</span><b class="num warn">${fmt(carry)}</b></div>`:'')+`<p class="small muted">${note}</p>`;
+  const kz=kzLoan(base,inst),before=i?kz.rows[i-1].b:base.r0,thr=base.avgI;
+  let fromInc=0,toKz=0,fromKz=0,carry=0,note;
+  if(act>=thr){fromInc=sched;toKz=act-thr;note='الدخل أعلى من المتوسط ('+fmt(thr)+')، فيُدفع القسط من الدخل وتُحوَّل الزيادة إلى «خزّان».'}
+  else{fromKz=Math.min(sched,before);const rest=sched-fromKz;fromInc=Math.min(rest,Math.max(0,act-base.obl));carry=rest-fromInc;note=rest<0.5?'الدخل أقل من المتوسط ('+fmt(thr)+')، فيدفع «خزّان» القسط كاملاً.':carry>0.5?'رصيد خزّان ودخل الشهر لا يكفيان، فيُؤجَّل الباقي بالتنسيق مع البنك.':'رصيد خزّان لا يكفي كامل القسط، فيُدفع الباقي من دخل الشهر.'}
+  $('simOut').innerHTML=`<div class="row"><span>الدخل الفعلي</span><b class="num">${fmt(act)}</b></div><div class="row"><span>متوسط الدخل المتوقع</span><b class="num">${fmt(thr)}</b></div><div class="row"><span>القسط الثابت</span><b class="num">${fmt(sched)}</b></div>`+(fromKz>0.5?`<div class="row"><span>يدفعه خزّان</span><b class="num warn">${fmt(fromKz)}</b></div>`:'')+(fromInc>0.5?`<div class="row"><span>يُدفع من دخل الشهر</span><b class="num">${fmt(fromInc)}</b></div>`:'')+(toKz>0.5?`<div class="row"><span>يُحوَّل إلى خزّان</span><b class="num ok">${fmt(toKz)}</b></div>`:'')+`<div class="row"><span>رصيد خزّان بعد الشهر</span><b class="num">${fmt(before+toKz-fromKz)}</b></div>`+(carry>0.5?`<div class="row"><span>الفرق المؤجل</span><b class="num warn">${fmt(carry)}</b></div>`:'')+`<p class="small muted">${note}</p>`;
 }
 $('simM').addEventListener('change',()=>{$('simA').dataset.for='';renderRule()});$('simA').addEventListener('input',simRun);
 
@@ -1847,10 +1858,10 @@ function renderRisk(){
   [...tb.rows].forEach((r,i)=>{r.cells[0].textContent=cr.F[i].n;r.cells[1].textContent=cr.F[i].v});label(tb);
   kv($('mal2'),m.score?[['درجة ملاءة',m.score+' من 900'],['احتمال التعثر',m.pd!=null?m.pd+'%':'غير مدخل'],['تسهيلات قائمة',m.fac??'غير مدخل'],['شيكات مرتجعة',m.bounced??0],['استعلامات آخر 6 أشهر',m.inq??'غير مدخل'],['الضمانات','لا يوجد'],['النزاعات','لا يوجد']]:[['درجة ملاءة','غير متوفرة'],['ملاحظة','أدخلها عند إضافة العميل لتقييم أدق']]);
   const after=o.blocked?[]:o.inst.map((v,i)=>(v+b.obl)/Math.max(1,b.fc[i]));
-  $('dbrRows').innerHTML=`<div class="row"><span>DBR الحالي (الالتزامات فقط)</span><b class="num">${pct(cr.dbr0)}</b></div>`+(o.blocked?'<p class="note warn"><b>لا يوجد قرض معروض.</b></p>':`<div class="row"><span>القرض المعروض</span><b class="num">${fmt(o.amount)} على ${b.term} شهر</b></div><div class="row"><span>متوسط DBR بعد القرض</span><b class="num">${pct(sum(after)/after.length)}</b></div><div class="row"><span>القسط الشهري الثابت</span><b class="num">${fmt(Math.max(...o.inst))}</b></div><div class="row"><span>أعلى DBR في شهر ضعيف (يغطيه خزّان)</span><b class="num">${pct(Math.max(...after))}</b></div><div class="row"><span>المخصص للسداد شهرياً</span><b class="num">${CAPP} من الدخل المتوقع</b></div><div class="row"><span>المبلغ الآمن عند انخفاض الدخل 20%</span><b class="num ok">${fmt(safeAmount(o))}</b></div>`);
+  $('dbrRows').innerHTML=`<div class="row"><span>DBR الحالي (الالتزامات فقط)</span><b class="num">${pct(cr.dbr0)}</b></div>`+(o.blocked?'<p class="note warn"><b>لا يوجد قرض معروض.</b></p>':`<div class="row"><span>القرض المعروض</span><b class="num">${fmt(o.amount)} على ${b.term} شهر</b></div><div class="row"><span>متوسط DBR بعد القرض</span><b class="num">${pct(sum(after)/after.length)}</b></div><div class="row"><span>القسط الشهري الثابت</span><b class="num">${fmt(Math.max(...o.inst))}</b></div><div class="row"><span>القسط والالتزامات من متوسط الدخل</span><b class="num ok">${pct((Math.max(...o.inst)+b.obl)/Math.max(1,b.avgI))}</b></div><div class="row"><span>الحد الأعلى المقترح من متوسط الدخل</span><b class="num">${CAPP}</b></div><div class="row"><span>المبلغ الآمن عند انخفاض الدخل 20%</span><b class="num ok">${fmt(safeAmount(o))}</b></div>`);
   const st=$('stressRows');
   if(o.blocked){st.innerHTML='<tr><td colspan="5" class="muted">لا يوجد قرض لاختباره.</td></tr>';return}
-  const S=stressTest(o);st.innerHTML=S.map(x=>`<tr><td>${x.d?'انخفاض الدخل '+Math.round(x.d*100)+'%':'حسب التوقع'}</td><td class="num">${pct(x.mx)}</td><td class="num">${x.over}</td><td class="num">${fmt(x.def)}</td><td class="${x.res==='تلزم المراجعة'?'warn':'ok'}">${x.res}</td></tr>`).join('');label(st);
+  const S=stressTest(o);st.innerHTML=S.map(x=>`<tr><td>${x.d?'انخفاض الدخل '+Math.round(x.d*100)+'%':'حسب التوقع'}</td><td class="num">${fmt(x.mx)}</td><td class="num">${x.over}</td><td class="num">${fmt(x.def)}</td><td class="${x.res==='تلزم المراجعة'?'warn':'ok'}">${x.res}</td></tr>`).join('');label(st);
 }
 
 /* report */
@@ -1858,7 +1869,7 @@ function reportData(){
   const o=offerFor(cust,+$('term').value,Math.max(0,+$('obl').value||0),amtSel),cr=o.cr,b=o.base,m=cust.malaa||{},S=o.blocked?[]:stressTest(o);
   const after=o.blocked?[0]:o.inst.map((v,i)=>(v+b.obl)/Math.max(1,b.fc[i]));
   const safe=safeAmount(Object.assign({},o,{amount:o.max,inst:o.base.inst.map(v=>v*o.max/o.base.flexP)}));
-  const rec=o.blocked?'لا يُنصح بمنح قرض جديد في الوقت الحالي. '+cr.txt+'.':'يُوصى بمنح قرض شخصي بمبلغ '+fmt(o.amount)+' على '+b.term+' شهر، بقسط شهري ثابت '+fmt(Math.max(...o.inst))+' وفائدة '+Math.round(RATE*100)+'% ثابتة. يُحوَّل فائض الأشهر القوية إلى «خزّان» ليغطي القسط في الأشهر الضعيفة.'+(o.amount>safe?' ملاحظة: المبلغ الذي يتحمل انخفاض الدخل 20% هو '+fmt(safe)+'.':' المبلغ يتحمل انخفاض الدخل 20%.');
+  const rec=o.blocked?'لا يُنصح بمنح قرض جديد في الوقت الحالي. '+cr.txt+'.':'يُوصى بمنح قرض شخصي بمبلغ '+fmt(o.amount)+' على '+b.term+' شهر، بقسط شهري ثابت '+fmt(Math.max(...o.inst))+' وفائدة '+Math.round(RATE*100)+'% متناقصة. تُحوَّل الزيادة عن متوسط الدخل ('+fmt(b.avgI)+') إلى «خزّان»، ويدفع خزّان القسط في الأشهر الأقل من المتوسط.'+(o.amount>safe?' ملاحظة: المبلغ الذي يتحمل انخفاض الدخل 20% هو '+fmt(safe)+'.':' المبلغ يتحمل انخفاض الدخل 20%.');
   return {o,cr,b,m,S,after,rec,date:new Date().toISOString().slice(0,10)};
 }
 function reportHTML(R){
@@ -1872,8 +1883,8 @@ function reportHTML(R){
 ${c.stmt?`<section><h3>تحليل كشف الحساب</h3>${kvh([['جودة القراءة',c.stmt.q.lvl+(c.stmt.q.recon!=null?'، مطابقة الرصيد '+c.stmt.q.recon+'%':'')],['أكبر مصادر الدخل',c.stmt.incSrc.slice(0,3).map(g=>g.name+' '+g.share+'%').join('، ')],['الإيداع النقدي من الدخل',c.stmt.cashIn+'%'],['أكبر فئة مصروفات',c.stmt.expCat[0]?c.stmt.expCat[0].k+' '+c.stmt.expCat[0].share+'%':'—'],['أقوى وأضعف شهر',MF[c.stmt.best]+'، '+MF[c.stmt.worst]]])}${c.stmt.flags.filter(f=>f.l==='warn').length?'<ul>'+c.stmt.flags.filter(f=>f.l==='warn').map(f=>'<li>'+esc(f.t)+'</li>').join('')+'</ul>':''}${c.auto&&c.auto.ai&&c.auto.ai.rec?'<p class="muted">توصية موج: '+esc(c.auto.ai.rec)+'</p>':''}</section>`:''}
 <section><h3>توقع الدخل لثلاث سنوات</h3><table><thead><tr><th>السنة</th><th class="num">الدخل المتوقع</th><th class="num">متوسط الشهر</th></tr></thead><tbody>${yrs}</tbody></table><p class="muted">دقة النموذج ${R.b.acc==null?'غير متاحة (أقل من 24 شهر)':Math.round(R.b.acc)+'%'}، وهامش الأمان ${Math.round(R.b.hair*100)}%.</p></section>
 <section><h3>عوامل التقييم</h3><table><thead><tr><th>العامل</th><th>القيمة</th><th class="num">النقاط</th></tr></thead><tbody>${R.cr.F.map(f=>`<tr><td>${esc(f.n)}</td><td>${esc(f.v)}</td><td class="num">${f.p}${f.max?' / '+f.max:''}</td></tr>`).join('')}</tbody></table></section>
-<section><h3>الالتزامات واختبار الضغط</h3>${kvh([['DBR الحالي',pct(R.cr.dbr0)],['أعلى DBR في شهر ضعيف (يغطيه خزّان)',pct(Math.max(...R.after))]])}${R.S.length?`<table><thead><tr><th>السيناريو</th><th class="num">أعلى DBR</th><th class="num">أشهر لا يغطيها خزّان</th><th>النتيجة</th></tr></thead><tbody>${R.S.map(x=>`<tr><td>${x.d?'انخفاض الدخل '+Math.round(x.d*100)+'%':'حسب التوقع'}</td><td class="num">${pct(x.mx)}</td><td class="num">${x.over}</td><td>${esc(x.res)}</td></tr>`).join('')}</tbody></table>`:''}</section>
-<section><h3>التوصية</h3><p>${esc(R.rec)}</p><p class="muted">قاعدة السداد: قسط شهري ثابت بفائدة ثابتة. يُخصص 60% من دخل الشهر للسداد؛ ما يزيد عن القسط يُحوَّل إلى «خزّان»، وفي الشهر الضعيف يُكمل خزّان الفرق. القرار النهائي للجنة الاعتماد.</p></section>`;
+<section><h3>الالتزامات واختبار الضغط</h3>${kvh([['DBR الحالي',pct(R.cr.dbr0)],['القسط والالتزامات من متوسط الدخل',pct((Math.max(...R.o.inst)+R.b.obl)/Math.max(1,R.b.avgI))]])}${R.S.length?`<table><thead><tr><th>السيناريو</th><th class="num">أقل رصيد لخزّان</th><th class="num">أشهر لا يغطيها خزّان</th><th>النتيجة</th></tr></thead><tbody>${R.S.map(x=>`<tr><td>${x.d?'انخفاض الدخل '+Math.round(x.d*100)+'%':'حسب التوقع'}</td><td class="num">${esc(fmt(x.mx))}</td><td class="num">${x.over}</td><td>${esc(x.res)}</td></tr>`).join('')}</tbody></table>`:''}</section>
+<section><h3>التوصية</h3><p>${esc(R.rec)}</p><p class="muted">قاعدة السداد: قسط شهري ثابت بفائدة متناقصة. ما يزيد من دخل الشهر عن متوسط الدخل المتوقع يُحوَّل إلى «خزّان»، وفي الشهر الأقل من المتوسط يدفع خزّان القسط. القرار النهائي للجنة الاعتماد.</p></section>`;
 }
 function renderReport(){const R=reportData();$('rep').innerHTML=reportHTML(R);$('repMsg').textContent=''}
 $('dlRep').addEventListener('click',async()=>{logA('تنزيل التقرير الائتماني');
@@ -1934,7 +1945,7 @@ function renderReview(){
     else{const q=crCov(CRV[c.id],c);if(q&&!cr.crb&&!q.ok3)rec+=' تنبيه: النشاط المفعّل أقل من 3 سنوات'+(q.before?'، و'+durTxt(q.before/12)+' من الكشف قبل تفعيله':'')+'.'}
     $('rvRec').textContent=rec;$('rvAmt').value=sug&&sug<r.amount?sug:Math.max(500,Math.floor(r.amount*0.8/100)*100);$('rvAmt').max=r.amount-100;
     const st=stressTest(o),t=$('rvStress');t.innerHTML=st.map(()=>'<tr><td></td><td class="num"></td><td class="num"></td><td></td></tr>').join('');
-    st.forEach((x,i)=>{const k=t.rows[i].cells;k[0].textContent=x.d?'انخفاض '+Math.round(x.d*100)+'%':'حسب التوقع';k[1].textContent=Math.round(x.mx*100)+'%';k[2].textContent=x.over;k[3].textContent=x.res});label(t);
+    st.forEach((x,i)=>{const k=t.rows[i].cells;k[0].textContent=x.d?'انخفاض '+Math.round(x.d*100)+'%':'حسب التوقع';k[1].textContent=fmt(x.mx);k[2].textContent=x.over;k[3].textContent=x.res});label(t);
   }
   document.querySelector('input[name=dec][value=ok]').checked=true;$('rvWhy').value='';$('rvNote').value='';$('rvErr').textContent='';decUI();
 }
@@ -1971,8 +1982,8 @@ const ro=new ResizeObserver(()=>{if(!me||!cust||!A)return;if(view==='sum')chartS
 
 /* AI */
 let sample=null,busy=false,hist=[],chatFor=null;
-const SYS='أنت «موج»، مساعد ذكي لموظف الائتمان في منصة تجريبية لهاكاثون بنك الوطني العماني (بيانات تجريبية). موج يقرأ حساب العميل (مقاول أو صاحب عمل حر) لثلاث سنوات، ويتوقع دخله لثلاث سنوات، ويحدد قرضاً شخصياً بقسط شهري ثابت وفائدة 6% ثابتة، ويحوّل فائض الأشهر القوية إلى حساب «خزّان» ليغطي القسط في الأشهر الضعيفة. مهمتك تساعد الموظف يشرح للعميل القرض المناسب له بصدق ووضوح. القواعد: استخدم الأرقام الموجودة في البيانات فقط ولا تخترع أي رقم. لا تقترح مبلغ أعلى من أقصى_قرض_مناسب. اذكر إن القسط ثابت كل شهر وإن «خزّان» يغطيه في الأشهر الضعيفة، وإن العرض غير ملزم ومن حق العميل رفضه. لا تستخدم ضغط أو استعجال أو وعود. إذا كانت إشارة_ضغط true فانصح الموظف بعدم عرض قرض واقترح ترتيب الالتزامات. لا تعطي موافقة نهائية؛ القرار للبنك. اكتب بالعربية الفصحى بأسلوب مختصر وعملي. نقاط الحوار تكون جمل قصيرة يقولها الموظف للعميل بلهجة عمانية مهذبة.';
-function ctxClient(c){const a=analyse(c,+$('term').value||36,c.obl||0);return {العميل:c.uploaded?'العميل':c.n,النشاط:c.r,عدد_أشهر_الكشف:c.d.length,مدخولات_آخر_12_شهر:Math.round(sum(c.d.slice(-12))),الرصيد:c.bal,الالتزامات_الشهرية:c.obl,متوسط_الدخل_المتوقع:Math.round(a.avg),الدخل_المتوقع_لكل_سنة:[0,1,2].map(i=>Math.round(sum(a.fc.slice(i*12,i*12+12)))),توقع_أول_12_شهر:a.fc.slice(0,12).map(Math.round),أول_شهر:MF[a.start]+' '+a.startYear,دقة_النموذج:a.acc==null?'غير متاحة':Math.round(a.acc),هامش_الأمان:Math.round(a.hair*100),مدة_القرض:a.term,أقصى_قرض_مناسب:Math.round(a.flexP*credit(c).factor),القسط_الشهري_الثابت_لأقصى_قرض:Math.round(a.fixInst*credit(c).factor),نسبة_الفائدة_الثابتة:Math.round(RATE*100),رصيد_خزان_الافتتاحي:a.r0,المبلغ_المعروض_حالياً:amtSel,المبلغ_الآمن_لنزول_الدخل_20:(()=>{const o=offerFor(c,+$('term').value||36,c.obl||0,null);return o.blocked?0:safeAmount(o)})(),تقييم_المخاطر:(()=>{const cr=credit(c);return {الدرجة:cr.grade,الوصف:cr.txt,النقاط:cr.score,العوامل:cr.F.map(f=>f.n+': '+f.v+' ('+f.p+')'),صافي_التدفق_الشهري:Math.round(cr.net),DBR_الحالي:pct(cr.dbr0)}})(),ملاءة:c.malaa||'غير متوفرة',العمر:c.age,سنوات_النشاط:c.yrs,نسبة_السداد_من_الدخل_المتوقع:OFF&&!OFF.base.stress?(OFF.sRate*100).toFixed(1)+'%':null,قاعدة_السحب:'نسبة ثابتة من الدخل؛ إذا الدخل الفعلي أقل من 70% من المتوقع يسحب النسبة من الفعلي والفرق ينتقل للأشهر القوية؛ لا يتجاوز 60% من دخل الشهر',إشارة_ضغط:a.stress,تنبيهات:alertsFor(c,a,true).slice(0,4).map(x=>x.t+': '+x.b)}}
+const SYS='أنت «موج»، مساعد ذكي لموظف الائتمان في منصة تجريبية لهاكاثون بنك الوطني العماني (بيانات تجريبية). موج يقرأ حساب العميل (مقاول أو صاحب عمل حر) لثلاث سنوات، ويتوقع دخله لثلاث سنوات، ويحدد قرضاً شخصياً بقسط شهري ثابت وفائدة 6% متناقصة. ما يزيد من دخل الشهر عن متوسط دخله يُحوَّل إلى حساب «خزّان»، وخزّان يدفع القسط في الأشهر الأقل من المتوسط. مهمتك تساعد الموظف يشرح للعميل القرض المناسب له بصدق ووضوح. القواعد: استخدم الأرقام الموجودة في البيانات فقط ولا تخترع أي رقم. لا تقترح مبلغ أعلى من أقصى_قرض_مناسب. اذكر إن القسط ثابت كل شهر وإن «خزّان» يدفعه في الأشهر الأقل من المتوسط، وإن العرض غير ملزم ومن حق العميل رفضه. لا تستخدم ضغط أو استعجال أو وعود. إذا كانت إشارة_ضغط true فانصح الموظف بعدم عرض قرض واقترح ترتيب الالتزامات. لا تعطي موافقة نهائية؛ القرار للبنك. اكتب بالعربية الفصحى بأسلوب مختصر وعملي. نقاط الحوار تكون جمل قصيرة يقولها الموظف للعميل بلهجة عمانية مهذبة.';
+function ctxClient(c){const a=analyse(c,+$('term').value||36,c.obl||0);return {العميل:c.uploaded?'العميل':c.n,النشاط:c.r,عدد_أشهر_الكشف:c.d.length,مدخولات_آخر_12_شهر:Math.round(sum(c.d.slice(-12))),الرصيد:c.bal,الالتزامات_الشهرية:c.obl,متوسط_الدخل_المتوقع:Math.round(a.avg),الدخل_المتوقع_لكل_سنة:[0,1,2].map(i=>Math.round(sum(a.fc.slice(i*12,i*12+12)))),توقع_أول_12_شهر:a.fc.slice(0,12).map(Math.round),أول_شهر:MF[a.start]+' '+a.startYear,دقة_النموذج:a.acc==null?'غير متاحة':Math.round(a.acc),هامش_الأمان:Math.round(a.hair*100),مدة_القرض:a.term,أقصى_قرض_مناسب:Math.round(a.flexP*credit(c).factor),القسط_الشهري_الثابت_لأقصى_قرض:Math.round(a.fixInst*credit(c).factor),نسبة_الفائدة_الثابتة:Math.round(RATE*100),رصيد_خزان_الافتتاحي:a.r0,متوسط_الدخل_المتوقع_بعد_الهامش:Math.round(a.avgI),المبلغ_المعروض_حالياً:amtSel,المبلغ_الآمن_لنزول_الدخل_20:(()=>{const o=offerFor(c,+$('term').value||36,c.obl||0,null);return o.blocked?0:safeAmount(o)})(),تقييم_المخاطر:(()=>{const cr=credit(c);return {الدرجة:cr.grade,الوصف:cr.txt,النقاط:cr.score,العوامل:cr.F.map(f=>f.n+': '+f.v+' ('+f.p+')'),صافي_التدفق_الشهري:Math.round(cr.net),DBR_الحالي:pct(cr.dbr0)}})(),ملاءة:c.malaa||'غير متوفرة',العمر:c.age,سنوات_النشاط:c.yrs,نسبة_السداد_من_الدخل_المتوقع:OFF&&!OFF.base.stress?(OFF.sRate*100).toFixed(1)+'%':null,قاعدة_السحب:'نسبة ثابتة من الدخل؛ إذا الدخل الفعلي أقل من 70% من المتوقع يسحب النسبة من الفعلي والفرق ينتقل للأشهر القوية؛ لا يتجاوز 60% من دخل الشهر',إشارة_ضغط:a.stress,تنبيهات:alertsFor(c,a,true).slice(0,4).map(x=>x.t+': '+x.b)}}
 function ctxNow(){if(cust)return JSON.stringify(ctxClient(cust));return JSON.stringify({المحفظة:C.map(c=>{const cr=credit(c),a=cr.a;return {العميل:c.uploaded?'عميل مرفوع':c.n,النشاط:c.r,التقييم:cr.grade,ملاءة:c.malaa?c.malaa.score:null,دخل_الشهر_القادم:Math.round(a.fc[0]),القرض_المناسب:Math.round(a.flexP*cr.factor),إشارة_ضغط:a.stress}})})}
 function setupChat(){
   const key=cust?cust.id:'all';
