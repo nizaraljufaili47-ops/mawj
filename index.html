@@ -1618,14 +1618,14 @@ function renderCT(){
   if(ct.gov>=0.6)notes.push([true,'أغلب العقود حكومية أو شبه حكومية: مخاطر التحصيل أقل، لكن توقيت الصرف مرتبط بدورة المستخلصات.']);
   $('ctNotes').innerHTML=notes.map(()=>'<li><span class="status"></span><span></span></li>').join('');[...$('ctNotes').children].forEach((li,i)=>{li.children[0].className='status '+(notes[i][0]?'ok':'warn');li.children[0].textContent=notes[i][0]?'مستوفى':'انتبه';li.children[1].textContent=notes[i][1]});
   const A0=analyse(cust,36,cust.obl||0),n=Math.min(12,ct.plan.length),b0=A0.start,y0=A0.startYear;
-  let h='<div class="ch"><b>دفعات العقود المتوقعة مقارنة بتوقع النموذج</b><span class="small muted">أول '+n+' شهراً، بعد ترحيل التأخر</span></div><table class="stack"><thead><tr><th>الشهر</th><th class="num">دفعات العقود</th><th class="num">توقع النموذج</th><th class="num">الفرق</th><th class="num">القسط الثابت</th><th class="num">إلى خزّان / منه</th><th class="num">رصيد خزّان</th></tr></thead><tbody>';
-  for(let k=0;k<n;k++)h+='<tr><td></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>';
+  let h='<div class="ch"><b>دفعات العقود المتوقعة والقسط الثابت</b><span class="small muted">أول '+n+' شهراً، بعد ترحيل التأخر</span></div><table class="stack"><thead><tr><th>الشهر</th><th class="num">دفعات العقود</th><th class="num">القسط الثابت</th><th class="num">إلى خزّان / منه</th><th class="num">رصيد خزّان</th></tr></thead><tbody>';
+  for(let k=0;k<n;k++)h+='<tr><td></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>';
   $('ctPlan').innerHTML=h+'</tbody></table><p class="note" id="ctKz" style="margin-top:var(--space-sm)"></p>';const tb=$('ctPlan').querySelector('tbody');
   const oL=offerFor(cust,+$('term').value||36,Math.max(0,+$('obl').value||0),amtSel),oblL=oL.base.obl;let kb=oL.base.r0,kShort=0,kMon=0;
-  for(let k=0;k<n;k++){const c=tb.rows[k].cells,mi=(b0+k)%12,yr=y0+Math.floor((b0+k)/12),d=ct.plan[k]-A0.fc[k];c[0].textContent=MF[mi]+' '+yr;c[1].textContent=fmt(ct.plan[k]);c[2].textContent=fmt(A0.fc[k]);c[3].textContent='⁦'+(d>=0?'+':'−')+fmt(Math.abs(d))+'⁩';c[3].className='num '+(d>=0?'ok':'warn');
-   if(oL.blocked){c[4].textContent=c[5].textContent=c[6].textContent='—';continue}
+  for(let k=0;k<n;k++){const c=tb.rows[k].cells,mi=(b0+k)%12,yr=y0+Math.floor((b0+k)/12),d=ct.plan[k]-A0.fc[k];c[0].textContent=MF[mi]+' '+yr;c[1].textContent=fmt(ct.plan[k]);
+   if(oL.blocked){c[2].textContent=c[3].textContent=c[4].textContent='—';continue}
    const ins=oL.inst[k]||0,dz=ct.plan[k]*CAP-oblL-ins;kb+=dz;let sh=0;if(kb<0){sh=-kb;kShort+=sh;kMon++;kb=0}
-   c[4].textContent=fmt(ins);c[5].textContent='\u2066'+(dz>=0?'+':'−')+fmt(Math.abs(dz))+'\u2069';c[5].className='num '+(dz>=0?'ok':'warn');c[6].textContent=fmt(kb);if(sh>0.5)c[6].className='num warn'}
+   c[2].textContent=fmt(ins);c[3].textContent='\u2066'+(dz>=0?'+':'−')+fmt(Math.abs(dz))+'\u2069';c[3].className='num '+(dz>=0?'ok':'warn');c[4].textContent=fmt(kb);if(sh>0.5)c[4].className='num warn'}
   label(tb);
   const kn=$('ctKz');if(oL.blocked){kn.textContent='لا يوجد قرض معروض لهذا العميل، فلا يوجد قسط لمقارنته بدفعات العقود.'}
   else{kn.className='note'+(kShort>0.5?' warn':'');kn.textContent=kShort>0.5?'على دفعات العقود وحدها، لا يكفي رصيد خزّان لتغطية القسط الثابت ('+fmt(Math.max(...oL.inst))+') في '+kMon+(kMon>=3&&kMon<=10?' أشهر':kMon===2?' شهر':' شهر')+'، بفرق '+fmt(kShort)+'. الأنسب مبلغ أقل أو فترة سماح.':'على دفعات العقود وحدها، يغطي خزّان القسط الثابت ('+fmt(Math.max(...oL.inst))+') في كل الأشهر: فائض أشهر صرف المستخلصات يُحوَّل إلى خزّان ويدفع القسط في الأشهر الأخرى.'}
