@@ -274,6 +274,9 @@ th.sortable button{all:unset;cursor:pointer}
 th.sortable button:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
 th[aria-sort] button::after{content:" ↓";font-size:.8em}
 th[aria-sort=ascending] button::after{content:" ↑"}
+.status.bad{background:color-mix(in oklab,#D24B4B 16%,transparent);color:#A33232}
+.split{display:grid;gap:var(--space-2xs);margin-top:var(--space-sm);padding:var(--space-sm) var(--space-md);border-radius:var(--radius-inner);background:color-mix(in oklab,var(--brand-3) 14%,transparent)}
+.split>b{font-size:var(--text-sm)}
 .foot{margin-top:var(--space-2xl);padding-top:var(--space-md);border-top:var(--rule-hair) solid var(--color-rule);font-size:var(--text-xs);color:var(--color-muted);display:flex;gap:var(--space-md);flex-wrap:wrap;justify-content:space-between}
 .plan td{white-space:nowrap}.plan td.act .status{white-space:nowrap}
 .phone{max-width:320px;padding:var(--space-md);border-radius:18px;background:var(--color-ink);color:var(--color-on-dark);display:grid;gap:var(--space-xs)}
@@ -401,6 +404,7 @@ fieldset.dec{border:0;padding:0;margin:0;display:flex;gap:var(--space-lg);flex-w
         <div class="ph"><div><h2>تحليل كشف الحساب</h2><p>نتائج قراءة الكشف: جودة القراءة، ومصادر الدخل، وتوزيع المصروفات، والموسمية، والرصيد الشهري، والمؤشرات التي تستدعي الانتباه.</p></div><button class="btn ghost" type="button" data-go="sum">رجوع للملخص</button></div>
         <p class="note" id="stNone" hidden>هذا العميل من البيانات التجريبية. يظهر التحليل الكامل للعملاء المضافين من كشف حساب.</p>
         <div id="stBody">
+          <div class="glass vercard" id="verBox" style="margin-bottom:var(--space-lg)"><div class="ch"><b>التحقق من صحة الكشف</b><span class="status" id="verV"></span></div><p class="small muted" id="verNote"></p><table class="stack"><thead><tr><th>الفحص</th><th>النتيجة</th><th>التفاصيل</th><th></th></tr></thead><tbody id="verRows"></tbody></table><div id="verBreaks"></div><p class="small muted" style="margin-top:var(--space-sm)">الفحص يكشف حذف الحركات وتعديل المبالغ والأرصدة وتواريخ غير منطقية، لكنه لا يغني عن مطابقة الكشف مع نظام البنك المصدر. للكشوف الصادرة من البنك الوطني العُماني تتم المطابقة مباشرة عبر الربط مع النظام المصرفي.</p></div>
           <div class="kpis">
             <div class="kpi"><span class="small muted">جودة القراءة</span><span class="v" id="stQ"></span></div>
             <div class="kpi"><span class="small muted">مطابقة الرصيد مع الحركات</span><span class="v num" id="stRecon"></span></div>
@@ -615,7 +619,8 @@ fieldset.dec{border:0;padding:0;margin:0;display:flex;gap:var(--space-lg);flex-w
 {
 const MF=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const MS=['ينا','فبر','مار','أبر','ماي','يون','يول','أغس','سبت','أكت','نوف','ديس'];
-const Y0=2024,RATE=0.06;
+const Y0=2024,RATE=0.06,SHARE=0.40;
+function profitSplit(amount,inst){const p=Math.max(0,sum(inst)-amount);return {p,mawj:p*SHARE,bank:p*(1-SHARE)}}
 const $=id=>document.getElementById(id);
 const sum=a=>a.reduce((x,y)=>x+y,0);
 const fmt=v=>Math.round(v).toLocaleString('en-US')+' ر.ع';
@@ -1084,6 +1089,31 @@ const INC_TYPES=[['راتب',/راتب|salary|wps|payroll/i],['تسويات نق
 const EXP_CATS=[['أقساط وتمويل',/قسط|أقساط|اقساط|قرض|تمويل|مرابحة|إجارة|اجارة|loan|instal|\bemi\b|financ|credit card|بطاقة ائتمان/i],['رسوم بنكية',/رسوم|عمولة|\bfee|charge|commission|\bvat\b|ضريبة/i],['إيجار',/إيجار|ايجار|\brent/i],['فواتير وخدمات',/كهرباء|مياه|نماء|omantel|عمانتل|ooredoo|أوريدو|اوريدو|vodafone|فودافون|internet|انترنت|فاتورة|\bbill/i],['وقود ونقل',/وقود|بترول|shell|المها|al maha|oomco|نفط عمان|petrol|fuel|mwasalat|مواصلات/i],['سحب نقدي',/\batm\b|سحب|cash withdrawal|صراف/i],['رواتب وتحويلات لأشخاص',/راتب|salary|wps|تحويل إلى|تحويل الى|تحويل صادر|trf to|transfer to|حوالة صادرة/i],['موردين ومشتريات تجارية',/مورد|supplier|جملة|wholesale|بضاعة|مواد|trading|\bllc\b|ش\.م\.م|مؤسسة|شركة/i],['مشتريات بالبطاقة',/\bpos\b|شراء|purchase|debit card|بطاقة|talabat|طلبات|lulu|لولو|carrefour|كارفور|amazon|noon|نون/i]];
 const CRYPTO_RE=/binance|bybit|crypto|كريبتو|عملات رقمية|okx|kucoin|coinbase/i;
 const catOf=(d,list,def)=>{for(const [k,re] of list)if(re.test(d))return k;return def};
+function verifyStmt(R,mov,emptyMonths){
+  const C=[],dk=t=>t.y*400+t.m*31+t.day,dstr=t=>t.day+'/'+(t.m+1)+'/'+t.y;
+  const wb=mov.filter(t=>t.bal!=null).sort((a,b)=>a.i-b.i);let breaks=[],chain=null,ends=null;
+  if(wb.length>5){
+    const asc=dk(wb[0])<=dk(wb[wb.length-1]),seq=asc?wb:[...wb].reverse();
+    for(let k=1;k<seq.length;k++){const p=seq[k-1],c=seq[k],exp=p.bal+c.cr-c.dr;if(Math.abs(c.bal-exp)>=0.011)breaks.push({date:dstr(c),exp:Math.round(exp*1000)/1000,got:c.bal,diff:Math.round((c.bal-exp)*1000)/1000})}
+    chain=breaks.length;
+    const f=seq[0],l=seq[seq.length-1],open=f.bal-f.cr+f.dr,flow=sum(seq.map(t=>t.cr-t.dr)),diff=Math.round((l.bal-(open+flow))*1000)/1000;ends={open:Math.round(open*1000)/1000,close:l.bal,diff};
+  }
+  C.push(chain==null?{n:'تسلسل الأرصدة',st:'na',v:'لا يوجد عمود رصيد',d:'تعذّر التحقق من أن كل رصيد ناتج عن الرصيد السابق والحركة.'}
+    :{n:'تسلسل الأرصدة',st:chain===0?'ok':chain<=2?'warn':'bad',v:chain===0?'كل الأرصدة متسلسلة':chain+' كسر في التسلسل',d:chain===0?'كل رصيد يساوي الرصيد السابق مضافاً إليه الإيداع ومطروحاً منه السحب.':'رصيد لا يطابق الحركة السابقة، وهذا يحدث عند حذف حركة أو تعديل مبلغ أو رصيد.'});
+  if(ends)C.push({n:'الرصيد الافتتاحي والختامي',st:Math.abs(ends.diff)<0.5?'ok':'bad',v:Math.abs(ends.diff)<0.5?'متطابقان':'فرق '+fmt(Math.abs(ends.diff)),d:Math.abs(ends.diff)<0.5?'الافتتاحي '+fmt(ends.open)+' + صافي الحركات = الختامي '+fmt(ends.close)+'.':'الافتتاحي مع صافي الحركات يعطي '+fmt(ends.close-ends.diff)+'، والكشف يقول '+fmt(ends.close)+'.'});
+  const em=emptyMonths.length;C.push({n:'اكتمال الأشهر',st:em===0?'ok':em<=2?'warn':'bad',v:em===0?'لا توجد أشهر ناقصة':em+' شهر بدون حركة',d:em?'الأشهر: '+emptyMonths.slice(0,4).join('، ')+(em>4?'…':'')+'. قد تكون أشهراً محذوفة من الكشف.':'كل أشهر الفترة فيها حركات.'});
+  const srt=[...R.txs].sort((a,b)=>dk(a)-dk(b));let gap=0,gapAt='';for(let k=1;k<srt.length;k++){const a=srt[k-1],b=srt[k],g=Math.round((new Date(b.y,b.m,b.day)-new Date(a.y,a.m,a.day))/864e5);if(g>gap){gap=g;gapAt=dstr(a)+' إلى '+dstr(b)}}
+  C.push({n:'الفجوات الزمنية',st:gap<=45?'ok':gap<=75?'warn':'bad',v:'أطول فجوة '+gap+' يوماً',d:gap>45?'من '+gapAt+' بدون أي حركة.':'لا توجد فترات طويلة بدون حركات.'});
+  C.push({n:'تغطية الفترة',st:R.N>=34?'ok':'warn',v:R.N+' شهراً',d:R.N>=34?'الكشف يغطي قرابة ثلاث سنوات كما يتطلب النموذج (تُستبعد الأشهر غير المكتملة في البداية والنهاية).':'المطلوب 36 شهراً، والتوقع أقل دقة مع فترة أقصر.'});
+  const now=new Date(),fut=R.txs.filter(t=>new Date(t.y,t.m,t.day)>now).length;
+  const fi=[...R.txs].sort((a,b)=>a.i-b.i);let inv=0;if(fi.length>2){const up=dk(fi[0])<=dk(fi[fi.length-1]);for(let k=1;k<fi.length;k++){const x=dk(fi[k])-dk(fi[k-1]);if(up?x<0:x>0)inv++}}
+  const invP=fi.length?inv/fi.length:0;
+  C.push({n:'منطقية التواريخ',st:fut?'bad':invP>0.02?'warn':'ok',v:fut?fut+' حركة بتاريخ مستقبلي':inv?inv+' حركة خارج الترتيب':'التواريخ مرتبة',d:fut?'وجود تواريخ بعد اليوم مؤشر قوي على تعديل الكشف.':inv?'بعض الحركات في غير ترتيبها الزمني داخل الملف.':'كل الحركات بترتيب زمني صحيح.'});
+  C.push({n:'الحركات المكررة',st:(R.dup||0)===0?'ok':'warn',v:(R.dup||0)===0?'لا يوجد تكرار':R.dup+' حركة مكررة',d:(R.dup||0)?'حُذفت من الحساب، لكن التكرار قد يعني نسخ أسطر داخل الكشف.':'لا توجد أسطر منسوخة.'});
+  const bad=C.filter(c=>c.st==='bad').length,warn=C.filter(c=>c.st==='warn').length;
+  return {verdict:bad?'مشكوك فيه':warn?'يحتاج مراجعة':'سليم',lvl:bad?'bad':warn?'warn':'ok',checks:C,breaks:breaks.slice(0,5),nBreaks:breaks.length};
+}
+function verTxt(st){const v=st&&st.ver;return v?v.verdict:'غير متاح'}
 function computeStmt(R,A){
   const hi=R.lo+R.N-1,txs=R.txs.filter(t=>{const k=t.y*12+t.m;return k>=R.lo&&k<=hi});
   const mov=txs.filter(t=>t.cr||t.dr);
@@ -1125,7 +1155,8 @@ function computeStmt(R,A){
   const ends=monthly.map(o=>o.end).filter(v=>v!=null);
   const vs=season.filter(v=>v!=null),best=season.indexOf(Math.max(...vs)),worst=season.indexOf(Math.min(...vs));
   const rows=R.used+R.skipped,qLvl=(recon!=null&&recon<85)||R.skipped>rows*0.1||emptyMonths.length>2?'منخفضة':((recon==null||recon>=97)&&R.skipped<=rows*0.03&&!emptyMonths.length?'عالية':'متوسطة');
-  return {q:{lvl:qLvl,recon,rows:R.used,skipped:R.skipped,dup:R.dup||0,excluded:R.excluded,exNames:R.exNames,emptyMonths,months:R.N,file:IMP.file,sheet:IMP.sheet||'',cols:Object.entries(IMP.map).filter(([k,v])=>v>=0).map(([k,v])=>[k,IMP.head[v]])},
+  const ver=verifyStmt(R,mov,emptyMonths);
+  return {ver,q:{lvl:qLvl,recon,rows:R.used,skipped:R.skipped,dup:R.dup||0,excluded:R.excluded,exNames:R.exNames,emptyMonths,months:R.N,file:IMP.file,sheet:IMP.sheet||'',cols:Object.entries(IMP.map).filter(([k,v])=>v>=0).map(([k,v])=>[k,IMP.head[v]])},
     incSrc,incType,expCat,monthly:monthly.map(o=>({y:o.y,m:o.m,inc:Math.round(o.inc),out:Math.round(o.out),end:o.end==null?null:Math.round(o.end),min:o.min==null?null:Math.round(o.min)})),
     season,best,worst,flags:F,big,avgBal:ends.length?Math.round(sum(ends)/ends.length):null,cashIn,cashOut,rec:A.rec.map(g=>({name:g.name,monthly:g.monthly,cnt:g.cnt,loan:g.loan}))};
 }
@@ -1135,6 +1166,12 @@ function fillBars(el,items,max){el.innerHTML=barsHTML(items);[...el.querySelecto
 let stAll=false;
 function renderStmt(){
   const st=cust.stmt;if(!st){$('stBody').hidden=true;$('stNone').hidden=false;return}$('stBody').hidden=false;$('stNone').hidden=true;
+  {const v=st.ver,vb=$('verBox');if(!v){vb.hidden=false;$('verV').className='status';$('verV').textContent='غير متاح';$('verNote').textContent='هذا الكشف رُفع قبل إضافة الفحص. أعد رفعه لإجراء التحقق.';$('verRows').innerHTML='';$('verBreaks').innerHTML=''}
+   else{$('verV').className='status '+(v.lvl==='ok'?'ok':v.lvl==='bad'?'warn bad':'warn');$('verV').textContent=v.verdict;
+    $('verNote').textContent=v.lvl==='ok'?'لم تظهر أي مؤشرات على تعديل الكشف أو نقصه.':v.lvl==='warn'?'توجد ملاحظات بسيطة. راجعها قبل اعتماد الكشف.':'ظهرت مؤشرات قوية على تعديل الكشف أو نقصه. اطلب كشفاً أصلياً من البنك المصدر قبل المتابعة.';
+    const tb=$('verRows');tb.innerHTML=v.checks.map(()=>'<tr><td></td><td><span class="status"></span></td><td></td><td></td></tr>').join('');
+    v.checks.forEach((c,i)=>{const r=tb.rows[i].cells;r[0].textContent=c.n;const sp=r[1].firstChild;sp.className='status '+(c.st==='ok'?'ok':c.st==='na'?'':'warn')+(c.st==='bad'?' bad':'');sp.textContent=c.st==='ok'?'سليم':c.st==='warn'?'انتبه':c.st==='bad'?'مشكوك':'غير متاح';r[2].textContent=c.v;r[3].textContent=c.d;r[3].className='small muted'});label(tb);
+    const bk=$('verBreaks');if(v.breaks.length){bk.innerHTML='<p class="small" style="margin-top:var(--space-sm)"><b>مواضع كسر التسلسل</b></p><table class="stack"><thead><tr><th>التاريخ</th><th class="num">الرصيد المتوقع</th><th class="num">الرصيد في الكشف</th><th class="num">الفرق</th></tr></thead><tbody></tbody></table>';const t=bk.querySelector('tbody');t.innerHTML=v.breaks.map(()=>'<tr><td></td><td class="num"></td><td class="num"></td><td class="num warn"></td></tr>').join('');v.breaks.forEach((b,i)=>{const r=t.rows[i].cells;r[0].textContent=b.date;r[1].textContent=fmt(b.exp);r[2].textContent=fmt(b.got);r[3].textContent=fmt(b.diff)});label(t)}else bk.innerHTML=''}}
   const q=st.q;$('stQ').textContent=q.lvl;$('stRecon').textContent=q.recon==null?'لا يوجد عمود رصيد':q.recon+'%';$('stRows').textContent=q.rows.toLocaleString('en-US');$('stEmpty').textContent=q.emptyMonths.length;
   kv($('stRead'),[['الملف',q.file+(q.sheet?'، ورقة «'+q.sheet+'»':'')],['الفترة',q.months+' شهر'],['الأعمدة المستخدمة',q.cols.map(([k,h])=>COLN[k]+': '+h).join('، ')],['أسطر ما انقرت',q.skipped],['حركات مكررة انحذفت',q.dup],['إيداعات مستبعدة (ليست دخلاً)',q.excluded+(q.exNames&&q.exNames.length?'، منها: '+q.exNames.slice(0,3).join('، '):'')],['أشهر بدون حركة',q.emptyMonths.length?q.emptyMonths.join('، '):'لا يوجد']]);
   $('stQNote').textContent=q.recon==null?'لا يتضمن الكشف عمود رصيد، لذا تعذّر التحقق من القراءة بالرصيد.':q.recon>=97?'كل رصيد يطابق الرصيد السابق مضافاً إليه الحركة. القراءة دقيقة.':'بعض الأرصدة لا تطابق الحركات، وقد توجد أسطر ناقصة أو أعمدة مختلطة. راجع الأعمدة.';
@@ -1348,6 +1385,7 @@ function renderOffer(){
   const mn=Math.min(...inst),mx=Math.max(...inst),avgI=sum(inst)/inst.length,peakShare=Math.max(...inst.map((v,i)=>(v+base.obl)/Math.max(1,base.fc[i])));
   $('amtV').textContent=fmt(amtSel)+' من أصل '+fmt(o.max);
   $('loanRows').innerHTML=`<div class="row"><span>تقييم المخاطر</span><b>${o.cr.grade}، ${o.cr.txt}</b></div><div class="row"><span>نسبة السداد من الدخل المتوقع</span><b class="num ok">${(sRate*100).toFixed(1)}%</b></div><div class="row"><span>القسط المرن</span><b class="num">من ${fmt(mn)} إلى ${fmt(mx)}</b></div><div class="row"><span>متوسط القسط</span><b class="num">${fmt(avgI)}</b></div><div class="row"><span>أعلى DBR في أي شهر (مع الالتزامات)</span><b class="num ok">${Math.round(peakShare*100)}%</b></div><div class="row"><span>أقصى قرض لو القسط ثابت</span><b class="num">${fmt(base.fixP*o.cr.factor)}</b></div>`;
+  {const ps=profitSplit(amtSel,inst);$('loanRows').insertAdjacentHTML('beforeend',`<div class="split"><b>توزيع أرباح التمويل</b><div class="row"><span>إجمالي أرباح التمويل (${Math.round(RATE*100)}% سنوياً)</span><b class="num">${fmt(ps.p)}</b></div><div class="row"><span>حصة موج (${Math.round(SHARE*100)}%)</span><b class="num ok">${fmt(ps.mawj)}</b></div><div class="row"><span>حصة البنك (${Math.round((1-SHARE)*100)}%)</span><b class="num">${fmt(ps.bank)}</b></div><p class="small muted">نسبة مقترحة ضمن اتفاقية تقاسم الإيرادات مع البنك، قابلة للتفاوض.</p></div>`)}
   const safe=safeAmount(Object.assign({},o,{amount:o.max,inst:base.inst.map(v=>v*o.max/base.flexP)}));
   if(safe&&amtSel>safe){$('loanRows').insertAdjacentHTML('beforeend','<div class="note"><b>اقتراح موج:</b> <span></span> <button class="linkbtn" type="button" id="useSafe">اعرض المبلغ الآمن</button></div>');$('loanRows').querySelector('.note span').textContent='إذا انخفض دخل العميل 20% عن التوقع، يتجاوز القسط نصف دخله. المبلغ الذي يتحمل هذا الانخفاض '+fmt(safe)+'.';$('useSafe').addEventListener('click',()=>{amtSel=safe;renderOffer()})}
   else if(safe&&amtSel<=safe)$('loanRows').insertAdjacentHTML('beforeend','<p class="note"><b>المبلغ يتحمل انخفاض الدخل 20%</b> دون أن يتجاوز القسط نصف دخل العميل.</p>');
@@ -1359,6 +1397,7 @@ function renderOffer(){
   else if(pr){box.innerHTML='<p class="note"><b>عند العميل طلب بانتظار الاعتماد:</b> <span></span></p>';box.querySelector('span').textContent=fmt(pr.amount)+' على '+pr.term+' شهر.'}
   else{box.innerHTML='<div class="confirm"><b>تقديم الطلب نيابة عن العميل</b><label class="check"><input type="checkbox" id="agree">العميل اطّلع على العرض ووافق على تقديم الطلب.</label><button class="btn" type="button" id="doApply" disabled>قدّم الطلب للاعتماد</button></div>';
     $('agree').addEventListener('change',e=>{$('doApply').disabled=!e.target.checked||!CRV[cust.id]});
+    if(cust.stmt&&cust.stmt.ver&&cust.stmt.ver.lvl!=='ok'){box.insertAdjacentHTML('afterbegin','<p class="note warn"></p>');box.firstChild.textContent='نتيجة التحقق من كشف الحساب: '+cust.stmt.ver.verdict+'. راجع صفحة «تحليل الكشف» قبل تقديم الطلب.'}
     if(!CRV[cust.id]){box.insertAdjacentHTML('afterbegin','<p class="note warn">قبل تقديم الطلب: تحقق من السجل التجاري للعميل من صفحة <button class="linkbtn" type="button" data-go="sum">الملخص</button>.</p>');bindGo(box)}
     if(last){box.insertAdjacentHTML('afterbegin','<p class="note"></p>');box.firstChild.textContent='آخر طلب لهذا العميل: '+decText(last)+'.'}
     $('doApply').addEventListener('click',()=>{reqs.push({id:Date.now(),cid:cust.id,n:cust.n,amount:amtSel,term:base.term,obl:base.obl,min:Math.round(mn),max:Math.round(mx),grade:o.cr.grade,date:new Date().toISOString().slice(0,10),status:'pending',by:me.name});saveReqs();logA('تقديم طلب قرض',fmt(amtSel)+' على '+base.term+' شهر');buildRail();renderOffer();$('applyBox').insertAdjacentHTML('afterbegin','<p class="note"><b>تم تقديم الطلب.</b> تلقاه في «طلبات القروض».</p>')});
@@ -1474,7 +1513,7 @@ function renderReview(){
   else{
     $('rvOpen').hidden=false;const o=offerFor(c,r.term,r.obl||0,r.amount),cr=o.cr,b=o.base,safe=safeAmount(o),fy=b.fc.slice(0,12),dbr=(sum(o.inst.slice(0,12))/12+(r.obl||0))/Math.max(1,sum(fy)/12);
     $('rvGr').textContent=cr.grade;$('rvGr').className='grade g-'+cr.grade;
-    kv($('rvModel'),[['النقاط',cr.score+' نقطة من 100'],['الحد الأقصى حسب النموذج',o.blocked?'لا يوصي بقرض':fmt(o.max)],['المبلغ الآمن عند انخفاض الدخل 20%',o.blocked?'—':fmt(safe)],['متوسط الدخل المتوقع (السنة الأولى)',fmt(sum(fy)/12)],['عبء الدين في السنة الأولى',Math.round(dbr*100)+'%'],['دقة توقع الدخل',b.acc==null?'غير متاحة':Math.round(b.acc)+'%'],['درجة ملاءة',c.malaa&&c.malaa.score?c.malaa.score:'غير متوفرة'],['السجل التجاري',crTxt(CRV[c.id])],['مدة النشاط المفعّل',(()=>{const q=crCov(CRV[c.id],c);return !q?'لم يُتحقق':q.main?durTxt(q.mY)+(q.ok3?'، أكثر من 3 سنوات':'، أقل من 3 سنوات'):'لا يوجد نشاط مفعّل'})()]]);
+    kv($('rvModel'),[['النقاط',cr.score+' نقطة من 100'],['الحد الأقصى حسب النموذج',o.blocked?'لا يوصي بقرض':fmt(o.max)],['المبلغ الآمن عند انخفاض الدخل 20%',o.blocked?'—':fmt(safe)],['متوسط الدخل المتوقع (السنة الأولى)',fmt(sum(fy)/12)],['عبء الدين في السنة الأولى',Math.round(dbr*100)+'%'],['دقة توقع الدخل',b.acc==null?'غير متاحة':Math.round(b.acc)+'%'],['درجة ملاءة',c.malaa&&c.malaa.score?c.malaa.score:'غير متوفرة'],['السجل التجاري',crTxt(CRV[c.id])],['صحة كشف الحساب',c.stmt?verTxt(c.stmt):'عميل تجريبي'],['مدة النشاط المفعّل',(()=>{const q=crCov(CRV[c.id],c);return !q?'لم يُتحقق':q.main?durTxt(q.mY)+(q.ok3?'، أكثر من 3 سنوات':'، أقل من 3 سنوات'):'لا يوجد نشاط مفعّل'})()],...(o.blocked?[]:(()=>{const ps=profitSplit(o.amount,o.inst);return [['أرباح التمويل المتوقعة',fmt(ps.p)],['حصة موج ('+Math.round(SHARE*100)+'%)',fmt(ps.mawj)],['حصة البنك ('+Math.round((1-SHARE)*100)+'%)',fmt(ps.bank)]]})())]);
     let rec,sug=r.amount;
     if(cr.crb){rec='السجل التجاري للعميل غير ساري ('+crTxt(CRV[c.id])+'). التوصية: الرفض أو التعليق لحين تصحيح السجل.';sug=0}
     else if(o.blocked){rec='النموذج لا يوصي بقرض لهذا العميل حالياً. التوصية: الرفض.';sug=0}
