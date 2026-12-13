@@ -475,6 +475,25 @@ tr.sel td{background:#E9F6FC}
 
 .brand .bigmark,.brand .logo .lm{filter:brightness(0) invert(1)}
 .brand .bigmark{opacity:.9}
+
+/* interactive KPI cards */
+button.kpi{font:inherit;text-align:start;cursor:pointer;color:inherit;width:100%;transition:transform var(--dur-short) var(--ease-out),box-shadow var(--dur-short) var(--ease-out),border-color var(--dur-short) var(--ease-out)}
+button.kpi:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgb(27 127 208 / .08),0 24px 40px -18px rgb(27 127 208 / .45);border-color:#9FD0EA}
+button.kpi:active{transform:translateY(-1px)}
+button.kpi:focus-visible{outline:3px solid var(--lg-s);outline-offset:3px}
+button.kpi[aria-pressed=true]{border-color:var(--lg-s);box-shadow:0 0 0 3px rgb(42 155 242 / .25),0 24px 40px -18px rgb(27 127 208 / .45)}
+button.kpi.hl[aria-pressed=true]{box-shadow:0 0 0 3px rgb(30 205 185 / .45),0 24px 40px -18px rgb(42 155 242 / .8)}
+.kpi .ks{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:.78rem;color:var(--color-muted);min-height:1.2em}
+.kpi.hl .ks{color:rgb(255 255 255 / .9)}
+.kbar{position:absolute;inset-inline:0;bottom:0;height:5px;background:#E4F1F8;overflow:hidden}
+.kbar i{display:block;height:100%;width:0;border-start-end-radius:99px;border-end-end-radius:99px;background:var(--sk-logo);transition:width .8s var(--ease-out)}
+.kpi.hl .kbar{background:rgb(255 255 255 / .3)}.kpi.hl .kbar i{background:#fff}
+.kbar.w i{background:linear-gradient(90deg,#F2A541,#D9822B)}
+.kgo{position:absolute;inset-inline-end:14px;bottom:14px;width:30px;height:30px;border-radius:50%;font-size:0;background:#EAF5FC;display:grid;place-items:center;opacity:.55;transition:opacity var(--dur-short) var(--ease-out),transform var(--dur-short) var(--ease-out),background-color var(--dur-short) var(--ease-out)}.kgo::before{content:"";width:14px;height:14px;background:var(--dk-s);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 6l-6 6 6 6'/%3E%3C/svg%3E") no-repeat center/contain;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 6l-6 6 6 6'/%3E%3C/svg%3E") no-repeat center/contain}
+.kpi.hl .kgo{background:rgb(255 255 255 / .22)}.kpi.hl .kgo::before{background:#fff}
+button.kpi:hover .kgo,button.kpi:focus-visible .kgo,button.kpi[aria-pressed=true] .kgo{opacity:1;transform:translateX(-4px)}
+button.kpi[aria-pressed=true]:not(.hl) .kgo{background:var(--sk-deep)}button.kpi[aria-pressed=true]:not(.hl) .kgo::before{background:#fff}
+@media (max-width:600px){.kgo{display:none}.kpi .ks{font-size:.72rem}}
 /* view entrance */
 @keyframes skRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #main>section:not([hidden]){animation:skRise .38s var(--ease-out) both}
@@ -557,10 +576,10 @@ section[data-v=list] .kpi:nth-child(4)::after{-webkit-mask-image:url("data:image
       <section data-v="list" hidden>
         <div class="ph"><div><h2>المقاولون وأصحاب الأعمال الحرة</h2><p>محفظة العملاء ذوي الدخل غير المنتظم، وأولهم المقاولون الصغار والمتوسطون. افتح ملف العميل للاطلاع على دخله وتوقعاته والقرض المناسب له.</p></div></div>
         <div class="kpis">
-          <div class="kpi"><span class="small muted">عدد العملاء</span><span class="v num" id="bN"></span></div>
-          <div class="kpi hl"><span class="small">مؤهلون لعرض قرض</span><span class="v num" id="bEl"></span></div>
-          <div class="kpi"><span class="small muted">إجمالي القروض المناسبة</span><span class="v num" id="bTot"></span></div>
-          <div class="kpi"><span class="small muted">عملاء بمخاطر مرتفعة</span><span class="v num" id="bRisk"></span></div>
+          <button type="button" class="kpi kb" data-kf="all" aria-pressed="false" title="عرض كل العملاء"><span class="small muted">عدد العملاء</span><span class="v num" id="bN"></span><span class="ks" id="bNs"></span><span class="kgo" aria-hidden="true">عرض الكل</span></button>
+          <button type="button" class="kpi kb hl" data-kf="ok" aria-pressed="false" title="عرض المؤهلين فقط"><span class="small">مؤهلون لعرض قرض</span><span class="v num" id="bEl"></span><span class="ks"><span class="kbar"><i id="bElBar"></i></span><span id="bEls"></span></span><span class="kgo" aria-hidden="true">عرض المؤهلين</span></button>
+          <button type="button" class="kpi kb" data-kf="max" aria-pressed="false" title="ترتيب حسب أكبر قرض مناسب"><span class="small muted">إجمالي القروض المناسبة</span><span class="v num" id="bTot"></span><span class="ks" id="bTots"></span><span class="kgo" aria-hidden="true">رتّب حسب القرض</span></button>
+          <button type="button" class="kpi kb" data-kf="risk" aria-pressed="false" title="عرض العملاء غير المؤهلين"><span class="small muted">عملاء بمخاطر مرتفعة</span><span class="v num" id="bRisk"></span><span class="ks"><span class="kbar w"><i id="bRiskBar"></i></span><span id="bRisks"></span></span><span class="kgo" aria-hidden="true">عرض المخاطر</span></button>
         </div>
         <div class="toolbar"><button class="btn emp-only" type="button" data-go="add">إضافة عميل من كشف حساب</button><input type="text" id="search" placeholder="ابحث باسم العميل أو النشاط" aria-label="بحث"><div class="seg" role="group" aria-label="تصفية" id="flt"><button type="button" data-f="all" aria-pressed="true">الكل</button><button type="button" data-f="ok" aria-pressed="false">مؤهلون</button><button type="button" data-f="risk" aria-pressed="false">غير مؤهلين</button></div></div>
         <table class="stack"><thead><tr><th class="sortable" data-k="name"><button type="button">العميل</button></th><th>النشاط</th><th class="sortable" data-k="grade" aria-sort="ascending"><button type="button">التقييم</button></th><th class="num sortable" data-k="malaa"><button type="button">ملاءة</button></th><th class="num sortable" data-k="inc"><button type="button">دخل الشهر القادم</button></th><th class="num sortable" data-k="max"><button type="button">القرض المناسب (36 شهراً)</button></th><th>الحالة</th><th></th></tr></thead><tbody id="pRows"></tbody></table>
@@ -1653,7 +1672,7 @@ let SORT={k:'grade',d:1};
 const SORTF={name:(x,y)=>x.c.n.localeCompare(y.c.n,'ar'),grade:(x,y)=>x.cr.grade.localeCompare(y.cr.grade),malaa:(x,y)=>((x.c.malaa&&x.c.malaa.score)||0)-((y.c.malaa&&y.c.malaa.score)||0),inc:(x,y)=>x.a.fc[0]-y.a.fc[0],max:(x,y)=>x.max-y.max};
 function renderList(){
   const all=C.map(c=>{const cr=credit(c);return {c,cr,a:cr.a,max:Math.floor(cr.a.flexP*cr.factor/100)*100}});
-  $('bN').textContent=all.length;$('bEl').textContent=all.filter(x=>x.cr.factor>0).length;$('bTot').textContent=kfmt(sum(all.map(x=>x.max)));$('bRisk').textContent=all.filter(x=>x.cr.factor===0).length;
+  $('bN').textContent=all.length;$('bEl').textContent=all.filter(x=>x.cr.factor>0).length;$('bTot').textContent=kfmt(sum(all.map(x=>x.max)));$('bRisk').textContent=all.filter(x=>x.cr.factor===0).length;kpiX(all);
   const q=$('search').value.trim();
   const L=all.filter(x=>(!q||x.c.n.includes(q)||x.c.r.includes(q))&&(flt==='all'||(flt==='ok'?x.cr.factor>0:x.cr.factor===0))).sort((x,y)=>{const v=SORTF[SORT.k](x,y);return (v||x.cr.grade.localeCompare(y.cr.grade)||(y.max-x.max))*(v?SORT.d:1)});
   const tb=$('pRows');
@@ -1663,7 +1682,34 @@ function renderList(){
   tb.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>openClient(L[+b.dataset.c].c)));label(tb);
 }
 $('search').addEventListener('input',()=>{if(view==='list')renderList()});
-document.querySelectorAll('#flt button').forEach(b=>b.addEventListener('click',()=>{flt=b.dataset.f;document.querySelectorAll('#flt button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()}));
+/* interactive KPI cards */
+let KPIK='';
+function kpiX(all){
+  const n=all.length,el=all.filter(x=>x.cr.factor>0),rk=n-el.length,tot=sum(all.map(x=>x.max));
+  const pc=v=>n?Math.round(v/n*100):0;
+  $('bNs').textContent=n?'كل ملفات المحفظة':'';
+  $('bEls').textContent=pc(el.length)+'% من المحفظة';$('bElBar').style.width=pc(el.length)+'%';
+  $('bTots').textContent=el.length?'متوسط '+kfmt(Math.round(tot/el.length/100)*100):'لا قروض مناسبة';
+  $('bRisks').textContent=pc(rk)+'% من المحفظة';$('bRiskBar').style.width=pc(rk)+'%';
+  document.querySelectorAll('.kb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kf===KPIK));
+  const key=n+'|'+el.length+'|'+tot;
+  if(kpiX.done!==key&&!matchMedia('(prefers-reduced-motion: reduce)').matches){kpiX.done=key;
+    [['bN',n,v=>String(v)],['bEl',el.length,v=>String(v)],['bTot',tot,v=>kfmt(v)],['bRisk',rk,v=>String(v)]].forEach(([id,to,f])=>{
+      const t0=performance.now(),d=700,e=$(id);
+      const step=t=>{const p=Math.min(1,(t-t0)/d),q=1-Math.pow(1-p,3),v=to>=10000?Math.round(to*q/100)*100:Math.round(to*q);e.textContent=f(p<1?v:to);if(p<1)requestAnimationFrame(step)};
+      requestAnimationFrame(step)})}
+}
+document.querySelectorAll('.kb').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.kf;KPIK=KPIK===k&&k!=='all'?'':k;
+  const f=KPIK==='ok'||KPIK==='max'?'ok':KPIK==='risk'?'risk':'all';
+  flt=f;document.querySelectorAll('#flt button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f));
+  if(KPIK==='all')$('search').value='';
+  if(KPIK==='max'){SORT={k:'max',d:-1};document.querySelectorAll('th.sortable').forEach(h=>h.toggleAttribute('aria-sort',h.dataset.k==='max'));document.querySelector('th.sortable[data-k=max]').setAttribute('aria-sort','descending')}
+  renderList();
+  const t=document.querySelector('section[data-v=list] table');if(t&&t.getBoundingClientRect().top>innerHeight*.75)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}));
+
+document.querySelectorAll('#flt button').forEach(b=>b.addEventListener('click',()=>{flt=b.dataset.f;KPIK=b.dataset.f==='all'?'':b.dataset.f;document.querySelectorAll('#flt button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList()}));
 
 /* summary */
 function kv(el,pairs){el.innerHTML=pairs.map(()=>'<dt></dt><dd></dd>').join('');const k=el.children;pairs.forEach((p,i)=>{k[i*2].textContent=p[0];k[i*2+1].textContent=p[1]})}
