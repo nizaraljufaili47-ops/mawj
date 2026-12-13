@@ -20,8 +20,8 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:var(--navy)}
 body{font-family:var(--font);color:var(--navy);-webkit-font-smoothing:antialiased}
-.frame{position:fixed;inset:0;display:grid;place-items:center}
-.stage{width:1920px;height:1080px;background:var(--fog);position:relative;transform-origin:center;padding:56px 96px 40px;display:flex;flex-direction:column;overflow:hidden}
+.frame{position:fixed;inset:0;overflow:hidden}
+.stage{width:1920px;height:1080px;background:var(--fog);position:absolute;left:50%;top:50%;translate:-50% -50%;transform-origin:center;padding:56px 96px 40px;display:flex;flex-direction:column;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,.pain:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
 .num{font-variant-numeric:tabular-nums}
@@ -65,11 +65,11 @@ h1 em{font-style:normal;color:var(--blue)}
 .tg[aria-pressed=false]{opacity:.45}
 .scene{flex:1;position:relative;perspective:1500px;perspective-origin:50% 30%;touch-action:none;cursor:grab;user-select:none}
 .scene.drag{cursor:grabbing}
-.world{position:absolute;left:50%;top:64%;width:0;height:0;transform-style:preserve-3d;direction:ltr}
+.world{position:absolute;left:50%;top:64%;width:0;height:0;transform-style:preserve-3d;direction:ltr;will-change:transform}
 .floor{position:absolute;transform-style:preserve-3d}
 .tile{position:absolute;border-radius:4px}
 .bar{position:absolute;transform-style:preserve-3d;transition:opacity .35s}
-.bar .f{position:absolute;backface-visibility:visible}
+.bar .f{position:absolute;backface-visibility:hidden}
 .bar.off{opacity:0;pointer-events:none}
 .lbl{position:absolute;font-size:16px;color:var(--muted);white-space:nowrap;transform-style:preserve-3d}
 .gapflag{position:absolute;font-size:14px;font-weight:600;color:var(--red);white-space:nowrap}
@@ -179,7 +179,6 @@ h1 em{font-style:normal;color:var(--blue)}
     b.style.transform='translate3d(0,'+(-(y0||0))+'px,'+z+'px)';
     const faces=[
       ['front',w,h,0,-h,'translateZ('+d/2+'px)',col[1]],
-      ['back',w,h,0,-h,'rotateY(180deg) translateZ('+d/2+'px)',col[2]],
       ['right',d,h,(w-d)/2,-h,'rotateY(90deg) translateZ('+w/2+'px)',col[2]],
       ['left',d,h,(w-d)/2,-h,'rotateY(-90deg) translateZ('+w/2+'px)',col[3]],
       ['top',w,d,0,-h-d/2,'rotateX(90deg)',col[0]]];
@@ -202,18 +201,24 @@ h1 em{font-style:normal;color:var(--blue)}
     if(gap){const g=document.createElement('div');g.className='gapflag';g.textContent='فجوة';g.style.cssText='left:'+(x-10)+'px;top:'+(-NEED*S-34)+'px;width:'+(W+20)+'px;text-align:center;transform:translateZ('+ZC+'px)';world.appendChild(g)}
   });
   /* rotation */
-  let ry=18,rx=-16,tx=ry,txx=rx,drag=null,idle=0;
+  let ry=18,rx=-16,tx=ry,txx=rx,drag=null,idle=0,raf=0,swayT0=performance.now();
+  const SWAY=14000;
   const scene=document.getElementById('scene');
-  function apply(){world.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg)'}
+  function apply(){world.style.transform='rotateX('+rx.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg)'}
   function loop(t){
-    if(!drag&&!reduce&&!idle){tx=18+Math.sin(t/2600)*9}
-    ry+=(tx-ry)*.08;rx+=(txx-rx)*.08;apply();requestAnimationFrame(loop)}
-  apply();requestAnimationFrame(loop);
-  scene.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ry:tx,rx:txx};scene.classList.add('drag');scene.setPointerCapture(e.pointerId)});
-  scene.addEventListener('pointermove',e=>{if(!drag)return;const s=stage.getBoundingClientRect().width/1920;tx=Math.max(-35,Math.min(50,drag.ry+(e.clientX-drag.x)/s*.25));txx=Math.max(-38,Math.min(-4,drag.rx-(e.clientY-drag.y)/s*.2))});
+    raf=0;
+    const sway=!drag&&!reduce&&!idle&&t-swayT0<SWAY;
+    if(sway){const k=t-swayT0,fade=Math.min(1,(SWAY-k)/2500);tx=18+Math.sin(k/2600)*9*fade}
+    ry+=(tx-ry)*.08;rx+=(txx-rx)*.08;
+    if(!sway&&!drag&&Math.abs(tx-ry)<.02&&Math.abs(txx-rx)<.02){ry=tx;rx=txx;apply();return}
+    apply();kick()}
+  function kick(){if(!raf)raf=requestAnimationFrame(loop)}
+  apply();kick();
+  scene.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ry:tx,rx:txx};scene.classList.add('drag');scene.setPointerCapture(e.pointerId);kick()});
+  scene.addEventListener('pointermove',e=>{if(!drag)return;const s=stage.getBoundingClientRect().width/1920;tx=Math.max(-35,Math.min(50,drag.ry+(e.clientX-drag.x)/s*.25));txx=Math.max(-38,Math.min(-4,drag.rx-(e.clientY-drag.y)/s*.2));kick()});
   const end=()=>{if(drag)idle=1;drag=null;scene.classList.remove('drag')};
   scene.addEventListener('pointerup',end);scene.addEventListener('pointercancel',end);
-  addEventListener('keydown',e=>{idle=1;if(e.key==='ArrowLeft')tx=Math.max(-35,tx-8);if(e.key==='ArrowRight')tx=Math.min(50,tx+8);if(e.key==='ArrowUp')txx=Math.max(-38,txx-5);if(e.key==='ArrowDown')txx=Math.min(-4,txx+5);if(e.key==='r'||e.key==='R'){tx=18;txx=-16;idle=0}});
+  addEventListener('keydown',e=>{idle=1;if(e.key==='ArrowLeft')tx=Math.max(-35,tx-8);if(e.key==='ArrowRight')tx=Math.min(50,tx+8);if(e.key==='ArrowUp')txx=Math.max(-38,txx-5);if(e.key==='ArrowDown')txx=Math.min(-4,txx+5);if(e.key==='r'||e.key==='R'){tx=18;txx=-16;idle=0;swayT0=performance.now()}kick()});
   /* tooltips */
   const tip=document.getElementById('tip');
   bars.forEach(([b,i])=>{

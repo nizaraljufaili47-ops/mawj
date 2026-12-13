@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./base.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <style>
-@import url("./tokens.css");
-@import url("./base.css");
 :root{--tracking-display:0;--container:1240px}
 body{font-size:16px;line-height:1.65}
 h1,h2,h3{line-height:1.25}
@@ -618,7 +618,8 @@ const MS=['ينا','فبر','مار','أبر','ماي','يون','يول','أغس
 const Y0=2024,RATE=0.06;
 const $=id=>document.getElementById(id);
 const sum=a=>a.reduce((x,y)=>x+y,0);
-const fmt=v=>Math.round(v).toLocaleString('en-US')+' ر.ع';
+const NF=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
+const fmt=v=>NF.format(Math.round(v))+' ر.ع';
 const kfmt=v=>v>=10000?(v/1000).toFixed(v>=100000?0:1)+' ألف ر.ع':fmt(v);
 let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 function gen(base,g,noise,s,stress){seed=s;const out=[];for(let y=0;y<3;y++)for(let m=0;m<12;m++){let v=base[m]*Math.pow(g,y)*(1+(rnd()*2-1)*noise);if(stress&&y===2&&m>=8)v*=0.45;out.push(Math.round(v/10)*10)}return out}
@@ -696,8 +697,10 @@ function renderAlerts(el,arr,max){
 C.forEach(c=>c.y0=Y0);
 
 /* charts */
+const SZ={};
+const dims=svg=>{const z=SZ[svg.parentNode.id];return z||(SZ[svg.parentNode.id]={w:svg.clientWidth,h:svg.clientHeight})};
 function chartSeries(svg,x,fc,s0,y0,opts={}){
-  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const {w:W,h:H}=dims(svg);if(!W)return;
   fc=fc.slice(0,36);const all=[...x,...fc],N=all.length,n=x.length,pad={t:10,b:24,x:4},step=(W-pad.x*2)/N,bw=Math.max(2,step*0.62);
   const max=Math.max(...all)*1.08||1,y=v=>H-pad.b-(v/max)*(H-pad.t-pad.b),X=i=>W-pad.x-(i+0.5)*step;
   const avg=sum(x.slice(-12))/12;let g='';
@@ -707,7 +710,7 @@ function chartSeries(svg,x,fc,s0,y0,opts={}){
   svg.innerHTML=g;
 }
 function chartLoan(){
-  const s=$('svgL'),W=s.clientWidth,H=s.clientHeight,A=LV;if(!W||!A)return;
+  const s=$('svgL'),{w:W,h:H}=dims(s),A=LV;if(!W||!A)return;
   const T=A.term,inc=A.cons.slice(0,T),pay=A.inst,step=(W-8)/T,bw=Math.max(2,step*0.62),pb=22;
   const max=Math.max(...inc)*1.08||1,y=v=>H-pb-(v/max)*(H-pb-8),X=i=>W-4-(i+0.5)*step;let g='';
   inc.forEach((v,i)=>{g+=`<rect class="bar inc" x="${(X(i)-bw/2).toFixed(1)}" y="${y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,H-pb-y(v)).toFixed(1)}" rx="1.5"/>`;
@@ -939,7 +942,7 @@ function preview(){
   const R=buildFromRows(),box=$('impPrev');IMP.res=R;
   if(R.err){box.innerHTML='<p class="note warn"></p>';box.firstChild.textContent=R.err;$('impSave').disabled=true;return}
   const avg=sum(R.d)/R.N;
-  box.innerHTML=`<div class="rows"><div class="row"><span>الحركات المقروءة</span><b class="num">${R.used}</b></div><div class="row"><span>الفترة</span><b class="num">${MF[R.s]} ${R.y0} إلى ${MF[(R.s+R.N-1)%12]} ${R.y0+Math.floor((R.s+R.N-1)/12)} (${R.N} شهر)</b></div><div class="row"><span>متوسط الدخل الشهري</span><b class="num">${fmt(avg)}</b></div><div class="row"><span>متوسط المصروفات الشهرية</span><b class="num">${fmt(sum(R.out)/R.N)}</b></div><div class="row"><span>إيداعات مستبعدة (ليست دخلاً)</span><b class="num">${R.excluded}</b></div><div class="row"><span>أسطر ما انقرت</span><b class="num">${R.skipped}</b></div></div>`+(R.dropped.length?'<p class="small muted"></p>':'')+(R.N<24?'<p class="note warn"><b>أقل من 24 شهر:</b> يعمل النموذج، لكنه لا يستطيع اختبار دقته، لذا يُرفع هامش الأمان.</p>':'');
+  box.innerHTML=`<div class="rows"><div class="row"><span>الحركات المقروءة</span><b class="num">${R.used}</b></div><div class="row"><span>الفترة</span><b class="num">${MF[R.s]} ${R.y0} إلى ${MF[(R.s+R.N-1)%12]} ${R.y0+Math.floor((R.s+R.N-1)/12)} (${R.N} شهر)</b></div><div class="row"><span>متوسط الدخل الشهري</span><b class="num">${fmt(avg)}</b></div><div class="row"><span>متوسط المصروفات الشهرية</span><b class="num">${fmt(sum(R.out)/R.N)}</b></div><div class="row"><span>إيداعات مستبعدة (ليست دخلاً)</span><b class="num">${R.excluded}</b></div><div class="row"><span>أسطر لم تُقرأ</span><b class="num">${R.skipped}</b></div></div>`+(R.dropped.length?'<p class="small muted"></p>':'')+(R.N<24?'<p class="note warn"><b>أقل من 24 شهر:</b> يعمل النموذج، لكنه لا يستطيع اختبار دقته، لذا يُرفع هامش الأمان.</p>':'');
   if(R.dropped.length)box.querySelector('p.small').textContent='تم استبعاد: '+R.dropped.join('، ')+'.';
   $('impSave').disabled=false;
 }
@@ -1136,7 +1139,7 @@ let stAll=false;
 function renderStmt(){
   const st=cust.stmt;if(!st){$('stBody').hidden=true;$('stNone').hidden=false;return}$('stBody').hidden=false;$('stNone').hidden=true;
   const q=st.q;$('stQ').textContent=q.lvl;$('stRecon').textContent=q.recon==null?'لا يوجد عمود رصيد':q.recon+'%';$('stRows').textContent=q.rows.toLocaleString('en-US');$('stEmpty').textContent=q.emptyMonths.length;
-  kv($('stRead'),[['الملف',q.file+(q.sheet?'، ورقة «'+q.sheet+'»':'')],['الفترة',q.months+' شهر'],['الأعمدة المستخدمة',q.cols.map(([k,h])=>COLN[k]+': '+h).join('، ')],['أسطر ما انقرت',q.skipped],['حركات مكررة انحذفت',q.dup],['إيداعات مستبعدة (ليست دخلاً)',q.excluded+(q.exNames&&q.exNames.length?'، منها: '+q.exNames.slice(0,3).join('، '):'')],['أشهر بدون حركة',q.emptyMonths.length?q.emptyMonths.join('، '):'لا يوجد']]);
+  kv($('stRead'),[['الملف',q.file+(q.sheet?'، ورقة «'+q.sheet+'»':'')],['الفترة',q.months+' شهر'],['الأعمدة المستخدمة',q.cols.map(([k,h])=>COLN[k]+': '+h).join('، ')],['أسطر لم تُقرأ',q.skipped],['حركات مكررة حُذفت',q.dup],['إيداعات مستبعدة (ليست دخلاً)',q.excluded+(q.exNames&&q.exNames.length?'، منها: '+q.exNames.slice(0,3).join('، '):'')],['أشهر بدون حركة',q.emptyMonths.length?q.emptyMonths.join('، '):'لا يوجد']]);
   $('stQNote').textContent=q.recon==null?'لا يتضمن الكشف عمود رصيد، لذا تعذّر التحقق من القراءة بالرصيد.':q.recon>=97?'كل رصيد يطابق الرصيد السابق مضافاً إليه الحركة. القراءة دقيقة.':'بعض الأرصدة لا تطابق الحركات، وقد توجد أسطر ناقصة أو أعمدة مختلطة. راجع الأعمدة.';
   const fl=$('stFlags');fl.innerHTML=st.flags.map(()=>'<li><span class="status"></span><span></span></li>').join('');st.flags.forEach((f,i)=>{const li=fl.children[i],s=li.children[0];s.className='status '+(f.l==='ok'?'ok':f.l==='warn'?'warn':'');s.textContent=f.l==='ok'?'إيجابي':f.l==='warn'?'انتبه':'معلومة';li.children[1].textContent=f.t});
   const tb=$('stSrc');tb.innerHTML=st.incSrc.slice(0,8).map(()=>'<tr><td></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>').join('');st.incSrc.slice(0,8).forEach((g,i)=>{const c=tb.rows[i].cells;c[0].textContent=g.name;c[1].textContent=g.n;c[2].textContent=fmt(g.total);c[3].textContent=g.share+'%';c[4].textContent=g.months+' من '+q.months});label(tb);
@@ -1302,7 +1305,7 @@ function renderSum(){
   kv($('grMini'),cr.F.slice(0,3).map(f=>[f.n,f.v]));
   $('aNo').textContent='حساب جاري، بيانات آخر '+cust.d.length+' شهر';$('aBal').textContent=cust.bal!=null?fmt(cust.bal):'غير متوفر';$('aIn12').textContent=fmt(cr.in12);$('aObl').textContent=fmt(cust.obl);
   const o=$('offer');
-  if(!max)o.innerHTML='<span class="small">القرض المناسب للعميل</span><span class="v warn">لا يُنصح بعرض قرض حالياً</span><p class="small muted"></p><div class="acts"><button class="btn ghost" type="button" data-go="risk">شوف المخاطر</button><button class="btn ghost" type="button" data-go="ask">كيف أناقش العرض معه؟</button></div>';
+  if(!max)o.innerHTML='<span class="small">القرض المناسب للعميل</span><span class="v warn">لا يُنصح بعرض قرض حالياً</span><p class="small muted"></p><div class="acts"><button class="btn ghost" type="button" data-go="risk">اطّلع على المخاطر</button><button class="btn ghost" type="button" data-go="ask">كيف أناقش العرض معه؟</button></div>';
   else o.innerHTML=`<span class="small">القرض الشخصي المناسب للعميل (36 شهر)</span><span class="v num"></span><p class="small muted"></p><div class="acts"><button class="btn" type="button" data-go="offer">جهّز العرض</button><button class="btn ghost" type="button" data-go="report">التقرير الائتماني</button></div>`;
   if(max){o.querySelector('.v').textContent='حتى '+fmt(max);o.querySelector('p').textContent='القسط يتغير مع دخله من '+fmt(L.minI*max/L.flexP)+' إلى '+fmt(L.maxI*max/L.flexP)+'، ويبقى دائماً دون نصف دخله المتوقع.'+(cr.grade==='D'?' المبلغ مخفّض 20% حسب التقييم.':'')}
   else o.querySelector('p').textContent=L.stress?'دخل آخر 3 أشهر أقل من 60% من نفس الفترة السنة الماضية. الأنسب تساعده يرتب التزاماته الحالية.':'تقييم المخاطر منخفض. راجع العوامل قبل أي عرض.';
@@ -1365,7 +1368,7 @@ function renderOffer(){
   }
   renderRule();chartLoan();
 }
-$('amt').addEventListener('input',()=>{amtSel=+$('amt').value;renderOffer()});
+let amtRaf=0;$('amt').addEventListener('input',()=>{amtSel=+$('amt').value;if(!amtRaf)amtRaf=requestAnimationFrame(()=>{amtRaf=0;if(view==='offer')renderOffer()})});
 $('term').addEventListener('change',()=>{amtSel=null;refresh()});$('obl').addEventListener('input',()=>{amtSel=null;refresh()});
 
 /* monthly rule */
@@ -1517,7 +1520,7 @@ function renderLog(){
 $('logF').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{logU=b.dataset.u;renderLog()}));
 
 /* resize */
-const ro=new ResizeObserver(()=>{if(!me||!cust||!A)return;if(view==='sum')chartSeries($('svgH'),cust.d,A.fc,cust.s,cust.y0);if(view==='forecast')chartSeries($('svgF'),cust.d,A.fc,cust.s,cust.y0,{flat:true});if(view==='offer')chartLoan()});
+const ro=new ResizeObserver(es=>{for(const e of es)SZ[e.target.id]={w:Math.round(e.contentRect.width),h:Math.round(e.contentRect.height)};if(!me||!cust||!A)return;if(view==='sum')chartSeries($('svgH'),cust.d,A.fc,cust.s,cust.y0);if(view==='forecast')chartSeries($('svgF'),cust.d,A.fc,cust.s,cust.y0,{flat:true});if(view==='offer')chartLoan()});
 ['figH','figF','figL'].forEach(id=>ro.observe($(id)));
 
 /* AI */
