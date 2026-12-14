@@ -773,12 +773,12 @@ section[data-v=list] .kpi:nth-child(4)::after{-webkit-mask-image:url("data:image
       </section>
 
       <section data-v="offer" hidden>
-        <div class="ph"><div><h2>جهّز عرض القرض</h2><p>قسط شهري ثابت بفائدة 6% متناقصة (جدول إطفاء)، يُحسب من مبلغ القرض. في الشهر الذي يزيد فيه الدخل عن متوسطه تُحوَّل الزيادة إلى «خزّان»، وفي الشهر الأقل من المتوسط يدفع خزّان القسط. الحد الأقصى أعلى مبلغ يكفي معه خزّان في كل الأشهر، ولا يتجاوز قسطه مع الالتزامات 60% من متوسط الدخل.</p></div></div>
+        <div class="ph"><div><h2>جهّز عرض القرض</h2><p>قسط شهري ثابت بفائدة 6% متناقصة (جدول إطفاء)، يُحسب من مبلغ القرض. في الشهر الذي يزيد فيه الدخل عن متوسطه تُحوَّل الزيادة إلى «خزّان»، وفي الشهر الأقل من المتوسط يدفع خزّان القسط. الحد الأقصى أعلى مبلغ يكفي معه خزّان في كل الأشهر، ولا يتجاوز قسطه مع الالتزامات 50% من متوسط الدخل، وهي نسبة عبء الدين في القرض الشخصي لدى البنك الوطني العُماني.</p></div></div>
         <div class="kpis loank" id="loanK" style="margin-bottom:var(--space-lg)"></div>
-        <div class="grid2e">
+        <div class="grid2e" style="display:none" aria-hidden="true">
           <div>
             <div class="controls">
-              <label class="f">مدة القرض<select id="term"><option value="12">12 شهراً</option><option value="24">24 شهراً</option><option value="36" selected>36 شهراً</option></select></label>
+              <label class="f">مدة القرض<select id="term"><option value="12">12 شهراً</option><option value="24">24 شهراً</option><option value="36" selected>36 شهراً</option><option value="48">48 شهراً</option></select></label>
               <label class="f">التزامات شهرية حالية (ر.ع)<input type="number" id="obl" min="0" step="10" value="0" inputmode="numeric"></label>
             </div>
             <label class="f">المبلغ المعروض: <b class="num" id="amtV"></b><input type="range" id="amt" min="500" step="100"></label>
@@ -788,8 +788,8 @@ section[data-v=list] .kpi:nth-child(4)::after{-webkit-mask-image:url("data:image
           <div class="glass"><div class="ch"><b>القسط مقابل دخل العميل المتوقع</b></div><div class="fig s" id="figL" role="img" aria-label="القسط الشهري مقابل الدخل المتوقع"><svg id="svgL"></svg></div>
             <div class="legend"><span><i class="g"></i>الدخل بعد هامش الأمان</span><span><i></i>القسط الثابت</span><span><i class="kz-b"></i>رصيد خزّان</span><span><i class="d"></i>متوسط الدخل</span></div></div>
         </div>
-        <div class="grid2e" style="margin-top:var(--space-lg)">
-          <div class="pitchcard" id="pitch"></div>
+        <div style="margin-top:var(--space-lg)">
+          <div class="pitchcard" id="pitch" style="display:none"></div>
           <div id="applyBox"></div>
         </div>
         <div class="glass" id="kzLCard" style="margin-top:var(--space-lg)"><div class="ch"><b>جدول السداد و«خزّان»</b><span class="small muted" id="kzLH"></span></div>
@@ -888,7 +888,7 @@ section[data-v=list] .kpi:nth-child(4)::after{-webkit-mask-image:url("data:image
 {
 const MF=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const MS=['ينا','فبر','مار','أبر','ماي','يون','يول','أغس','سبت','أكت','نوف','ديس'];
-const Y0=2024,RATE=0.06,SHARE=0.40,CAP=0.60,CAPP=Math.round(CAP*100)+'%';
+const Y0=2024,RATE=0.06,SHARE=0.40,CAP=0.50,CAPP=Math.round(CAP*100)+'%';
 function profitSplit(amount,inst){const p=Math.max(0,sum(inst)-amount);return {p,mawj:p*SHARE,bank:p*(1-SHARE)}}
 const KZ0=0.5;/* نصف رصيد الحساب الحالي رصيداً افتتاحياً لخزّان */
 function annuity(n,rate){const i=rate/12;return n<=0?0:i?(1-Math.pow(1+i,-n))/i:n}
@@ -906,7 +906,7 @@ const kfmt=v=>v>=10000?(v/1000).toFixed(v>=100000?0:1)+' ألف ر.ع':fmt(v);
 let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 function gen(base,g,noise,s,stress){seed=s;const out=[];for(let y=0;y<3;y++)for(let m=0;m<12;m++){let v=base[m]*Math.pow(g,y)*(1+(rnd()*2-1)*noise);if(stress&&y===2&&m>=8)v*=0.45;out.push(Math.round(v/10)*10)}return out}
 const C=[
- {id:'demo',n:'سالم البلوشي',r:'مقاول بناء، صلالة',d:gen([900,3800,700,600,4500,1100,500,600,3900,800,4200,1300],1.06,.1,11),s:0},
+ {id:'demo',n:'سالم البلوشي',r:'مقاول بناء، صحار',d:(d=>{d[26]=4000;d[27]=160;d[28]=90;d[29]=210;return d})(gen([900,3800,700,600,4500,1100,500,600,3900,800,4200,1300],1.06,.1,11)),s:0,req:10000,term:48},
  {id:'c2',n:'مريم الحارثية',r:'تشطيبات وديكور داخلي',d:gen([1500,1200,2600,1800,1400,2900,1100,1300,2400,1700,1600,3100],1.08,.08,23),s:0},
  {id:'c3',n:'خالد المعمري',r:'مقاول طرق ورصف، صور',d:gen([600,5200,800,700,4800,600,500,4200,900,700,5600,800],1.03,.07,37),s:0},
  {id:'c5',n:'عائشة الكندية',r:'تصميم وإشراف هندسي',d:gen([1400,1500,1700,1300,1600,1200,1000,1100,1500,1700,1800,2000],1.07,.1,53),s:0},
@@ -1118,7 +1118,7 @@ function credit(c){
 function offerFor(c,term,obl,amount){
   const base=analyse(c,term,obl),cr=credit(c),max=Math.floor(base.flexP*cr.factor/100)*100;
   if(cr.factor===0||max<=0)return {base,cr,max:0,amount:0,inst:base.inst.map(()=>0),sRate:0,blocked:true};
-  const amt=Math.min(amount==null?max:amount,max),inst=base.inst.map(v=>v*amt/base.flexP);
+  const amt=Math.min(amount==null?(c.req||max):amount,max),inst=base.inst.map(v=>v*amt/base.flexP);
   return {base,cr,max,amount:amt,inst,sRate:sum(inst)/sum(base.fc.slice(0,term)),blocked:false};
 }
 function safeAmount(o,d=0.2){
@@ -1557,7 +1557,7 @@ function goBack(){
     const p=NAV.pop(),c=p.cid?C.find(x=>x.id===p.cid):null;
     if(p.cid&&!c)continue;
     if(p.v==='review'&&!rvReq)continue;
-    if(c!==cust){cust=c;amtSel=null;yrSel=null;monSel=null;if(c){$('obl').value=c.obl;$('term').value='36'}buildRail()}
+    if(c!==cust){cust=c;amtSel=null;yrSel=null;monSel=null;if(c){$('obl').value=c.obl;$('term').value=String(c.term||36)}buildRail()}
     go(p.v,{back:true});return;
   }
   $('backBtn').hidden=true;
@@ -1677,7 +1677,7 @@ $('crBtn').addEventListener('click',()=>{
   logA('التحقق من السجل التجاري',no+': '+crTxt(v));renderSum();
 });
 const VLOG={khz:'فتح محاكاة خزّان',report:'الاطلاع على التقرير الائتماني',offer:'فتح عرض القرض',stmt:'الاطلاع على تحليل الكشف',risk:'الاطلاع على المخاطر والالتزامات'};
-function openClient(c){cust=c;logA('فتح ملف العميل');amtSel=null;yrSel=null;monSel=null;$('obl').value=c.obl;$('term').value='36';buildRail();go('sum')}
+function openClient(c){cust=c;logA('فتح ملف العميل');amtSel=null;yrSel=null;monSel=null;$('obl').value=c.obl;$('term').value=String(c.term||36);buildRail();go('sum')}
 function refresh(){
   if(view==='list')return renderList();
   if(view==='requests')return renderReqs();
@@ -1801,7 +1801,8 @@ function renderOffer(){
   const mn=Math.min(...inst.slice(base.grace)),mx=Math.max(...inst),I=mx,kz=kzLoan(base,inst),avgShare=(I+base.obl)/Math.max(1,base.avgI),am=amort(amtSel,I,base.payN,RATE);
   $('amtV').textContent=fmt(amtSel)+' من أصل '+fmt(o.max);
   {const tot=sum(inst),prof=tot-amtSel,Iv=Math.max(...inst);
-   $('loanK').innerHTML=`<div class="kpi hl"><span class="small">قيمة القرض</span><span class="v num">${fmt(amtSel)}</span><span class="ks">على ${base.term} شهراً</span></div><div class="kpi"><span class="small muted">قيمة الدفعة</span><span class="v num">${fmt(tot)}</span><span class="ks">إجمالي ما يدفعه العميل أثناء القرض</span></div><div class="kpi"><span class="small muted">نسبة الأرباح (ثابتة)</span><span class="v num">${Math.round(RATE*100)}%</span><span class="ks">سنوياً، أرباح ${fmt(prof)} = ${(prof/Math.max(1,amtSel)*100).toFixed(1)}% من القرض</span></div><div class="kpi"><span class="small muted">قيمة القسط (ثابت)</span><span class="v num">${fmt(Iv)}</span><span class="ks">نفس المبلغ كل شهر لمدة ${base.payN} شهراً</span></div>`}
+   const f3=v=>(Math.round(v*1000)/1000).toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3})+' ر.ع';
+   $('loanK').innerHTML=`<div class="kpi hl"><span class="small">قيمة القرض</span><span class="v num">${fmt(amtSel)}</span><span class="ks">على ${base.term} شهراً</span></div><div class="kpi"><span class="small muted">قيمة الدفعة</span><span class="v num">${f3(tot)}</span><span class="ks">إجمالي ما يدفعه العميل أثناء القرض</span></div><div class="kpi"><span class="small muted">نسبة الأرباح (ثابتة)</span><span class="v num">${Math.round(RATE*100)}%</span><span class="ks">سنوياً على الرصيد المتناقص، أرباح ${f3(prof)} = ${(prof/Math.max(1,amtSel)*100).toFixed(1)}% من القرض</span></div><div class="kpi"><span class="small muted">قيمة القسط (ثابت)</span><span class="v num">${f3(Iv)}</span><span class="ks">نفس المبلغ كل شهر لمدة ${base.payN} شهراً</span></div>`}
   $('loanRows').innerHTML=`<div class="row"><span>تقييم المخاطر</span><b>${o.cr.grade}، ${o.cr.txt}</b></div><div class="row"><span>متوسط الدخل الشهري المتوقع</span><b class="num">${fmt(base.avgI)}</b></div><div class="row"><span>القسط والالتزامات من متوسط الدخل</span><b class="num ok">${Math.round(avgShare*100)}%</b></div><div class="row"><span>رصيد خزّان الافتتاحي (${Math.round(KZ0*100)}% من رصيد الحساب)</span><b class="num">${fmt(base.r0)}</b></div><div class="row"><span>أشهر يدفع فيها خزّان القسط</span><b class="num">${kz.draws} من ${base.term}</b></div><div class="row"><span>أعلى رصيد في خزّان</span><b class="num">${fmt(kz.max)}</b></div>`;
   {const ps=profitSplit(amtSel,inst);$('loanRows').insertAdjacentHTML('beforeend',`<div class="split"><b>توزيع أرباح التمويل</b><div class="row"><span>إجمالي أرباح التمويل (${Math.round(RATE*100)}% سنوياً)</span><b class="num">${fmt(ps.p)}</b></div><div class="row"><span>حصة موج (${Math.round(SHARE*100)}%)</span><b class="num ok">${fmt(ps.mawj)}</b></div><div class="row"><span>حصة البنك (${Math.round((1-SHARE)*100)}%)</span><b class="num">${fmt(ps.bank)}</b></div><p class="small muted">نسبة مقترحة ضمن اتفاقية تقاسم الإيرادات مع البنك، قابلة للتفاوض.</p></div>`)}
   const safe=safeAmount(Object.assign({},o,{amount:o.max,inst:base.inst.map(v=>v*o.max/base.flexP)}));
