@@ -1258,7 +1258,7 @@ function preview(){
   $('impSave').disabled=false;
 }
 async function readFile(f){
-  IMP.file=f.name;const msg=$('impMsg');msg.hidden=false;msg.textContent='جاري قراءة الملف…';$('impSteps').hidden=true;['impName','impAct','impAge','impYrs','impLic','impObl','impBounce'].forEach(id=>$(id).value='');$('impEx').value=$('impEx').defaultValue;AUTO=null;
+  IMP.file=f.name;const msg=$('impMsg');msg.hidden=false;msg.textContent='جاري قراءة الملف…';$('impSteps').hidden=true;['impName','impAct','impAge','impYrs','impLic','impCR','impObl','impBounce'].forEach(id=>$(id).value='');$('impEx').value=$('impEx').defaultValue;AUTO=null;
   try{
     let rows,sheet='',all=[];
     if(/\.(xlsx|xls|xlsm)$/i.test(f.name)){
@@ -1303,10 +1303,11 @@ const ACCT_RE=/رقم الحساب|account no|account number|a\/c no|iban/i;
 const ACT_RE=/النشاط|طبيعة العمل|occupation|business type|profession|المهنة/i;
 const AGE_RE=/^العمر|^عمر العميل|^السن\b|^age\b/i;
 const YRS_RE=/سنوات في النشاط|سنوات النشاط|مدة النشاط|سنوات الخبرة|years in business|years of activity|years in operation/i;
+const CR_RE=/السجل التجاري|رقم السجل|commercial registration|\bc\.?r\.? ?no/i;
 const LIC_RE=/ترخيص العمل الحر|رقم الترخيص|رقم ترخيص|freelance licen[cs]e|licen[cs]e no/i;
 const normDesc=t=>normDig(String(t||'')).toLowerCase().replace(/\d+[\/\-.:]\d+([\/\-.:]\d+)?/g,' ').replace(/\d{3,}/g,' ').replace(/[#*\/\\\-:.,_()\[\]]+/g,' ').replace(/\b(ref|trf|txn|no|id)\b/g,' ').replace(/\s+/g,' ').trim().split(' ').slice(0,5).join(' ')||'بدون وصف';
 function extractMeta(sheets){
-  const out={name:'',acct4:'',act:'',age:null,yrs:null,lic:''};
+  const out={name:'',acct4:'',act:'',age:null,yrs:null,lic:'',cr:''};
   const val=(r,i)=>{const t=String(r[i]);const m=t.match(/[:：]\s*(.+)$/);if(m&&m[1].trim())return m[1].trim();for(let j=i+1;j<r.length;j++){const v=String(r[j]??'').trim();if(v)return v}return ''};
   for(const rows of sheets)for(const r of rows.slice(0,40))r.forEach((c,i)=>{
     const t=String(c??'').trim();if(!t||t.length>60)return;
@@ -1315,6 +1316,7 @@ function extractMeta(sheets){
     const num=v=>{const m=normDig(v).match(/\d+/);return m?+m[0]:null};
     if(out.age==null&&AGE_RE.test(t)){const n=num(val(r,i));if(n>=18&&n<=90)out.age=n}
     if(YRS_RE.test(t)){if(out.yrs==null){const n=num(val(r,i));if(n!=null&&n<=60)out.yrs=n}return}
+    if(CR_RE.test(t)){if(!out.cr){const v=normDig(val(r,i)).replace(/\D/g,'');if(v.length>=6&&v.length<=10)out.cr=v}return}
     if(LIC_RE.test(t)){if(!out.lic){const v=val(r,i);if(v&&v.length<40)out.lic=v}return}
     if(!out.act&&ACT_RE.test(t)){const v=val(r,i);if(v&&v.length<40)out.act=v}
   });
@@ -1365,7 +1367,7 @@ async function autoRun(meta){
   S[1].st='done';S[2].st='done';S[2].t='حساب الدخل والمصروفات: '+R.N+' شهر، '+R.used+' حركة';S[3].st='run';stepsUI(S);
   let A=analyzeTx(R);
   const ac=meta.acct4?'عميل ••••'+meta.acct4:'عميل من كشف '+IMP.file.replace(/\.[^.]+$/,'').slice(0,24);
-  $('impName').value=meta.name||ac;$('impAct').value=meta.act||'';$('impAge').value=meta.age??'';$('impYrs').value=meta.yrs??'';$('impLic').value=meta.lic||'';$('impObl').value=A.obl||'';$('impBounce').value=A.bounced||'';
+  $('impName').value=meta.name||ac;$('impAct').value=meta.act||'';$('impAge').value=meta.age??'';$('impYrs').value=meta.yrs??'';$('impLic').value=meta.lic||'';$('impCR').value=meta.cr||'';$('impObl').value=A.obl||'';$('impBounce').value=A.bounced||'';
   S[3].st='done';S[3].t='بيانات العميل: '+(meta.name?'الاسم من الكشف':'رمز للعميل')+'، التزامات '+(A.obl?fmt(A.obl)+' شهرياً':'لا توجد أقساط')+'، شيكات مرتجعة '+A.bounced;
   S[4].st=sample?'run':'skip';if(!sample)S[4].t='تحليل الذكاء الاصطناعي غير متصل في هذه النسخة، واكتملت القراءة بالقواعد';stepsUI(S);
   let ai=null,st=computeStmt(R,A);
